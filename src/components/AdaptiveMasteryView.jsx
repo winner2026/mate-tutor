@@ -103,6 +103,41 @@ export default function AdaptiveMasteryView() {
         </p>
       </div>
 
+      {/* Pattern Selector */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
+        {ADAPTIVE_PATTERNS.map((pat) => {
+          const isActive = pat.id === selectedPatternId;
+          return (
+            <button
+              key={pat.id}
+              onClick={() => {
+                setSelectedPatternId(pat.id);
+                setSelectedOption(null);
+                setIsSubmitted(false);
+                setFeedbackMsg(null);
+              }}
+              style={{
+                padding: '10px 16px',
+                borderRadius: '12px',
+                border: isActive ? '1.5px solid #6366F1' : '1px solid rgba(255, 255, 255, 0.1)',
+                background: isActive ? 'rgba(99, 102, 241, 0.22)' : 'rgba(17, 24, 39, 0.65)',
+                color: isActive ? '#FFFFFF' : '#D1D5DB',
+                cursor: 'pointer',
+                fontSize: '0.88rem',
+                fontWeight: isActive ? 700 : 500,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <Layers size={15} color={isActive ? '#818CF8' : '#9CA3AF'} />
+              <FormattedText text={pat.title} />
+            </button>
+          );
+        })}
+      </div>
+
       {/* Pattern Mastery Overview Bar */}
       <div className="glass-panel" style={{ padding: '20px 24px', marginBottom: '28px', borderLeft: '4px solid #6366F1' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>

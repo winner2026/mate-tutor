@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { HelpCircle, CheckCircle, XCircle, ArrowRight, RotateCcw, Lightbulb, Trophy, Sparkles } from 'lucide-react';
 import MathView from './MathView';
 import FormattedText from './FormattedText';
@@ -11,6 +11,15 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
   const [completedCount, setCompletedCount] = useState(0);
   const [isAllDone, setIsAllDone] = useState(false);
 
+  useEffect(() => {
+    setCurrentExIndex(0);
+    setSelectedOption(null);
+    setIsSubmitted(false);
+    setHintsUsed(0);
+    setCompletedCount(0);
+    setIsAllDone(false);
+  }, [topic?.id]);
+
   if (!topic || !topic.exercises || topic.exercises.length === 0) {
     return (
       <div style={{ padding: '40px', textAlign: 'center', color: '#9CA3AF' }}>
@@ -20,6 +29,27 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
   }
 
   const exercise = topic.exercises[currentExIndex];
+
+  const TIER_META = {
+    1: { label: 'Nivel 1 • Base', color: '#10B981', bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(16, 185, 129, 0.35)' },
+    2: { label: 'Nivel 2 • Intermedio', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.14)', border: 'rgba(59, 130, 246, 0.35)' },
+    3: { label: 'Nivel 3 • Prueba Inicial FING', color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.14)', border: 'rgba(245, 158, 11, 0.35)' },
+    4: { label: 'Nivel 4 • Universitario (Cálculo I / GAL 1)', color: '#C084FC', bg: 'rgba(168, 85, 247, 0.16)', border: 'rgba(168, 85, 247, 0.4)' }
+  };
+
+  const getTierForIndex = (idx, total) => {
+    const ex = topic.exercises[idx];
+    if (ex?.tier && TIER_META[ex.tier]) return ex.tier;
+    if (total <= 1) return 3;
+    const ratio = idx / (total - 1);
+    if (ratio < 0.34) return 1;
+    if (ratio < 0.67) return 2;
+    if (idx < total - 1) return 3;
+    return 4;
+  };
+
+  const currentTier = getTierForIndex(currentExIndex, topic.exercises.length);
+  const tierInfo = TIER_META[currentTier];
 
   const handleSelectOption = (idx) => {
     if (isSubmitted) return;
@@ -51,6 +81,7 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
     setSelectedOption(null);
     setIsSubmitted(false);
     setHintsUsed(0);
+    setCompletedCount(0);
     setIsAllDone(false);
   };
 
@@ -75,7 +106,7 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
             ¡Tema Dominado con Éxito!
           </h2>
           <p style={{ color: '#9CA3AF', fontSize: '1rem', marginBottom: '28px' }}>
-            Completaste los ejercicios prácticos de <strong>{topic.title}</strong>.
+            Completaste los ejercicios prácticos de <strong>{topic.title}</strong> ({completedCount} de {topic.exercises.length} aciertos en el primer intento).
           </p>
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
@@ -106,15 +137,46 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
         </div>
       </div>
 
+      {/* Progressive Difficulty Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
+        <span style={{
+          fontSize: '0.8rem',
+          fontWeight: 700,
+          color: tierInfo.color,
+          background: tierInfo.bg,
+          border: `1px solid ${tierInfo.border}`,
+          padding: '5px 12px',
+          borderRadius: '999px'
+        }}>
+          {tierInfo.label}
+        </span>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {topic.exercises.map((ex, idx) => {
+            const t = getTierForIndex(idx, topic.exercises.length);
+            const isActive = idx === currentExIndex;
+            const isPast = idx < currentExIndex;
+            return (
+              <div
+                key={ex.id || idx}
+                title={TIER_META[t].label}
+                style={{
+                  width: isActive ? '26px' : '14px',
+                  height: '6px',
+                  borderRadius: '999px',
+                  background: isActive ? TIER_META[t].color : isPast ? 'rgba(16, 185, 129, 0.5)' : 'rgba(255, 255, 255, 0.12)',
+                  transition: 'all 0.2s ease'
+                }}
+              />
+            );
+          })}
+        </div>
+      </div>
+
       {/* Question Card */}
       <div className="glass-panel" style={{ padding: '28px', marginBottom: '24px' }}>
         <div style={{ fontSize: '1.15rem', color: '#F9FAFB', lineHeight: 1.6, marginBottom: '24px' }}>
-          {exercise.question.split('$').map((part, idx) => {
-            if (idx % 2 === 1) {
-              return <MathView key={idx} math={part} displayMode={part.includes('\\lim') || part.includes('\\frac')} />;
-            }
-            return part;
-          })}
+          <FormattedText text={exercise.question} />
         </div>
 
         {/* Options */}

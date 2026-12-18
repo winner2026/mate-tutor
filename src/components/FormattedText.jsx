@@ -24,14 +24,18 @@ export default function FormattedText({ text, className = '' }) {
           const isDisplay = part.includes('\\lim') || part.includes('\\frac') || part.includes('\\sum') || part.includes('\\int');
           return <MathView key={idx} math={part} displayMode={isDisplay} />;
         }
-        // Text part - handle newlines gracefully
+        // Text part - handle newlines and **bold** gracefully
         const lines = part.split('\n');
         return (
           <React.Fragment key={idx}>
             {lines.map((line, lIdx) => (
               <React.Fragment key={lIdx}>
                 {lIdx > 0 && <br />}
-                {line}
+                {line.split(/(\*\*[^*]+\*\*)/g).map((seg, sIdx) =>
+                  seg.startsWith('**') && seg.endsWith('**') && seg.length > 4
+                    ? <strong key={sIdx} style={{ color: '#F9FAFB', fontWeight: 700 }}>{seg.slice(2, -2)}</strong>
+                    : seg
+                )}
               </React.Fragment>
             ))}
           </React.Fragment>

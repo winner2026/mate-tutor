@@ -25,14 +25,48 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
 
   const calculatePlacement = () => {
     let score = 0;
-    DIAGNOSTIC_QUESTIONS.forEach((q, idx) => {
-      if (answers[idx] === q.correctAnswer) score++;
+    const missedTargets = [];
+    DIAGNOSTIC_QUESTIONS.forEach((item, idx) => {
+      if (answers[idx] === item.correctAnswer) {
+        score++;
+      } else if (item.levelTarget) {
+        missedTargets.push(item.levelTarget);
+      }
     });
 
-    if (score === 4) return { levelId: "level-4", name: "Nivel 4: Derivadas", desc: "¡Excelente base! Estás listo para avanzar a derivación y cálculo integral." };
-    if (score === 3) return { levelId: "level-3", name: "Nivel 3: Límites y Continuidad", desc: "Gran manejo del álgebra. Es momento de dominar el cálculo de límites." };
-    if (score === 2) return { levelId: "level-2", name: "Nivel 2: Funciones", desc: "Buen nivel básico. Recomendamos reforzar funciones y composiciones." };
-    return { levelId: "level-1", name: "Nivel 1: Álgebra (La Base)", desc: "Te sugerimos empezar reforzando factorización e inecuaciones para no trabarte en Cálculo." };
+    const total = DIAGNOSTIC_QUESTIONS.length;
+    const ratio = total > 0 ? score / total : 0;
+
+    if (missedTargets.length === 0) {
+      return {
+        levelId: "etapa-10",
+        name: "Nivel 10: Integración FING",
+        desc: `¡Puntaje perfecto (${score}/${total})! Tienes base sólida en todos los bloques PI; pasa directo al entrenamiento final y simulacros.`
+      };
+    }
+
+    const firstWeakness = missedTargets[0];
+    const levelMap = {
+      "etapa-0": { name: "Nivel 0: Fundamentos Matemáticos", desc: "Detectamos fallas en operatoria algebraica o radicales. Refuerza la base antes de avanzar." },
+      "etapa-1": { name: "Nivel 1: Conjuntos, Conteo y Lenguaje", desc: "Conviene consolidar conjuntos, producto cartesiano y técnicas de conteo." },
+      "etapa-2": { name: "Nivel 2: Lógica y Razonamiento", desc: "Refuerza implicaciones, contrarrecíproco, cuantificadores e inducción." },
+      "etapa-3": { name: "Nivel 3: Álgebra, Inecuaciones y Geometría", desc: "Necesitas afianzar inecuaciones con valor absoluto, sistemas y circunferencia." },
+      "etapa-4": { name: "Nivel 4: Funciones", desc: "Refuerza dominio, composición, transformaciones gráficas e inversa." },
+      "etapa-5": { name: "Nivel 5: Trigonometría", desc: "Conviene repasar circunferencia trigonométrica, identidades y ecuaciones." },
+      "etapa-6": { name: "Nivel 6: Límites", desc: `Buena base previa (${score}/${total}). Tu punto de partida ideal es Límites e indeterminaciones.` },
+      "etapa-8": { name: "Nivel 8: Derivadas", desc: `Gran dominio general (${score}/${total}). Solo falta afinar derivación, recta tangente y optimización.` }
+    };
+
+    const chosen = levelMap[firstWeakness] || {
+      name: "Nivel 0: Fundamentos Matemáticos",
+      desc: `Obtuviste ${score}/${total}. Te recomendamos comenzar desde los fundamentos.`
+    };
+
+    return {
+      levelId: firstWeakness,
+      name: chosen.name,
+      desc: `${chosen.desc} (Resultado: ${score}/${total})`
+    };
   };
 
   if (isCompleted) {
@@ -106,10 +140,7 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
 
       <div className="glass-panel" style={{ padding: '28px', marginBottom: '24px' }}>
         <div style={{ fontSize: '1.1rem', color: '#F9FAFB', marginBottom: '24px', lineHeight: 1.5 }}>
-          {q.question.split('$').map((part, idx) => {
-            if (idx % 2 === 1) return <MathView key={idx} math={part} displayMode={part.includes('\\lim')} />;
-            return part;
-          })}
+          <FormattedText text={q.question} />
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

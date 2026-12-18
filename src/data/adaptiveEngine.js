@@ -239,25 +239,181 @@ export const ADAPTIVE_PATTERNS = [
         explanation: "Límite en 2 es 4. $k^2 = 4 \\implies k = \\pm 2$."
       }
     ]
+  },
+  {
+    id: "patron-valor-absoluto",
+    title: "Valor Absoluto e Inecuaciones $|A| \\le k$",
+    category: "Álgebra & Trampas PI",
+    description: "Dominio de $|x|$, $\\sqrt{x^2} = |x|$ e inecuaciones con valor absoluto en $\\mathbb{R}$.",
+    targetBankSize: 10,
+    bank: [
+      {
+        id: "va-0-1",
+        level: 0,
+        type: "diagnostic",
+        question: "Para todo $x \\in \\mathbb{R}$, ¿a qué es igual $\\sqrt{x^2}$?",
+        options: ["$|x|$", "$x$", "$-x$", "$x^2$"],
+        correctAnswer: 0,
+        explanation: "La raíz cuadrada principal siempre es no negativa: $\\sqrt{(-3)^2} = \\sqrt{9} = 3 = |-3|$."
+      },
+      {
+        id: "va-0-2",
+        level: 0,
+        type: "diagnostic",
+        question: "Resuelve $|x - 2| < 3$:",
+        options: ["$(-1, 5)$", "$[-1, 5]$", "$(-\\infty, -1) \\cup (5, +\\infty)$", "$(-5, 1)$"],
+        correctAnswer: 0,
+        explanation: "$-3 < x - 2 < 3 \\implies -1 < x < 5$."
+      },
+      {
+        id: "va-1-1",
+        level: 1,
+        type: "recognition",
+        question: "¿Qué equivalencia corresponde a $|A| \\ge k$ (con $k > 0$)?",
+        options: ["$A \\ge k \\text{ o } A \\le -k$", "$-k \\le A \\le k$", "$A \\ge k$", "$A \\le -k$"],
+        correctAnswer: 0,
+        explanation: "Distancia al origen mayor o igual a $k$: hacia la derecha ($A \\ge k$) o hacia la izquierda ($A \\le -k$)."
+      },
+      {
+        id: "va-2-1",
+        level: 2,
+        type: "execution",
+        question: "Resuelve $|2x + 1| = 5$:",
+        options: ["$x = 2,\\ x = -3$", "$x = 2$ únicamente", "$x = 3,\\ x = -2$", "$x = \\pm 2$"],
+        correctAnswer: 0,
+        explanation: "$2x+1=5 \\implies x=2$; y $2x+1=-5 \\implies x=-3$."
+      },
+      {
+        id: "va-3-1",
+        level: 3,
+        type: "variation",
+        question: "Simplifica para $x < 1$: $\\sqrt{(x - 1)^2} + x$",
+        options: ["$1$", "$2x - 1$", "$-1$", "$1 - 2x$"],
+        correctAnswer: 0,
+        explanation: "Como $x < 1$, $x - 1 < 0$, luego $|x - 1| = -(x - 1) = 1 - x$. Sumando $x$ queda $(1 - x) + x = 1$."
+      },
+      {
+        id: "va-4-1",
+        level: 4,
+        type: "integration",
+        question: "¿Cuántos enteros $x \\in \\mathbb{Z}$ cumplen $|2x - 3| \\le 3$?",
+        options: ["$4$", "$3$", "$5$", "$2$"],
+        correctAnswer: 0,
+        explanation: "$-3 \\le 2x - 3 \\le 3 \\implies 0 \\le 2x \\le 6 \\implies 0 \\le x \\le 3$. Enteros: $\\{0, 1, 2, 3\\}$ (4 elementos)."
+      },
+      {
+        id: "va-5-1",
+        level: 5,
+        type: "transfer",
+        question: "Calcula el límite lateral izquierdo: $\\lim_{x \\to 0^-} \\frac{|x|}{x}$",
+        options: ["$-1$", "$1$", "$0$", "No existe"],
+        correctAnswer: 0,
+        explanation: "Para $x < 0$, $|x| = -x$, así que $\\frac{|x|}{x} = \\frac{-x}{x} = -1$."
+      },
+      {
+        id: "va-6-1",
+        level: 6,
+        type: "fing",
+        question: "⭐ PARCIAL FING: Determina el conjunto solución de $|x - 1| + 2 < 0$ en $\\mathbb{R}$:",
+        options: ["$\\emptyset$", "$\\mathbb{R}$", "$(-\\infty, -1)$", "$(-1, 3)$"],
+        correctAnswer: 0,
+        explanation: "Como $|x - 1| \\ge 0$, siempre $|x - 1| + 2 \\ge 2 > 0$. Nunca puede ser menor que $0$, así que no tiene solución ($\\emptyset$)."
+      }
+    ]
+  },
+  {
+    id: "patron-ruffini-factorizacion",
+    title: "Ruffini y Raíces de Polinomios",
+    category: "Polinomios & Límites",
+    description: "Teorema del Resto, Ruffini y cancelación de indeterminaciones $0/0$ en Cálculo.",
+    targetBankSize: 8,
+    bank: [
+      {
+        id: "rf-0-1",
+        level: 0,
+        type: "diagnostic",
+        question: "Si $P(2) = 0$ para un polinomio $P(x)$, ¿qué factor divide exactamente a $P(x)$?",
+        options: ["$(x - 2)$", "$(x + 2)$", "$2x$", "$(x^2 - 2)$"],
+        correctAnswer: 0,
+        explanation: "Por el Teorema del Factor, $P(a) = 0 \\iff (x - a)$ divide a $P(x)$."
+      },
+      {
+        id: "rf-0-2",
+        level: 0,
+        type: "diagnostic",
+        question: "¿Cuál es el resto de dividir $P(x) = x^3 - 2x + 5$ entre $(x - 1)$?",
+        options: ["$4$", "$0$", "$6$", "$2$"],
+        correctAnswer: 0,
+        explanation: "Por Teorema del Resto: $P(1) = 1^3 - 2(1) + 5 = 4$."
+      },
+      {
+        id: "rf-1-1",
+        level: 1,
+        type: "recognition",
+        question: "En $P(x) = x^3 - 4x + 3$, ¿qué fila de coeficientes debes escribir para aplicar Ruffini?",
+        options: ["$1,\\ 0,\\ -4,\\ 3$", "$1,\\ -4,\\ 3$", "$1,\\ 1,\\ -4,\\ 3$", "$3,\\ -4,\\ 0,\\ 1$"],
+        correctAnswer: 0,
+        explanation: "Falta el término $x^2$, por lo que es obligatorio colocar un $0$ en su lugar."
+      },
+      {
+        id: "rf-2-1",
+        level: 2,
+        type: "execution",
+        question: "Divide $x^3 - 1$ entre $(x - 1)$ usando Ruffini. ¿Cuál es el cociente?",
+        options: ["$x^2 + x + 1$", "$x^2 - x + 1$", "$x^2 + 1$", "$x^2 - 1$"],
+        correctAnswer: 0,
+        explanation: "Coeficientes $[1, 0, 0, -1]$ con raíz $1$ dan $[1, 1, 1]$ y resto $0$: $x^2 + x + 1$."
+      },
+      {
+        id: "rf-3-1",
+        level: 3,
+        type: "variation",
+        question: "Halla $k$ para que $P(x) = x^3 + kx^2 - x + 2$ sea divisible entre $(x + 1)$:",
+        options: ["$k = -2$", "$k = 2$", "$k = 0$", "$k = 4$"],
+        correctAnswer: 0,
+        explanation: "Debe cumplirse $P(-1) = 0$: $(-1)^3 + k(-1)^2 - (-1) + 2 = -1 + k + 1 + 2 = k + 2 = 0 \\implies k = -2$."
+      },
+      {
+        id: "rf-5-1",
+        level: 5,
+        type: "transfer",
+        question: "Evalúa $\\lim_{x \\to 1} \\frac{x^3 - 1}{x - 1}$:",
+        options: ["$3$", "$1$", "$0$", "$2$"],
+        correctAnswer: 0,
+        explanation: "$\\frac{(x-1)(x^2+x+1)}{x-1} = x^2+x+1 \\to 1+1+1 = 3$."
+      },
+      {
+        id: "rf-6-1",
+        level: 6,
+        type: "fing",
+        question: "⭐ PARCIAL FING: Evalúa $\\lim_{x \\to 2} \\frac{x^3 - 3x^2 + 4}{x^2 - 4}$:",
+        options: ["$0$", "$1$", "$\\frac{3}{4}$", "No existe"],
+        correctAnswer: 0,
+        explanation: "En $x=2$, el numerador vale $8-12+4=0$. Por Ruffini: $x^3-3x^2+4 = (x-2)(x^2-x-2) = (x-2)^2(x+1)$. Cancelando un $(x-2)$ con $(x-2)(x+2)$ queda $\\frac{(x-2)(x+1)}{x+2} \\to \\frac{0 \\cdot 3}{4} = 0$."
+      }
+    ]
   }
 ];
 
 export function getInitialUserState() {
+  const emptyProg = () => ({
+    currentLevel: 0,
+    diagnosticPassed: false,
+    levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+    unlockedLevel: 0,
+    history: [],
+    patternMastery: 0,       // 🟢 Dominio del Patrón (Niveles 1-3)
+    transferMastery: 0,      // 🔵 Capacidad de Transferencia (Nivel 5)
+    fingPreparedness: 0,     // ⭐ Preparación Examen FING (Nivel 6)
+    certifiedMastery: false, // 🏆 Certificación de Maestría Demostrada
+    totalCorrect: 0
+  });
   return {
     completedPatterns: {},
     patternProgress: {
-      "patron-dif-cuadrados": {
-        currentLevel: 0,
-        diagnosticPassed: false,
-        levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
-        unlockedLevel: 0,
-        history: [],
-        patternMastery: 0,       // 🟢 Dominio del Patrón (Niveles 1-3)
-        transferMastery: 0,      // 🔵 Capacidad de Transferencia (Nivel 5)
-        fingPreparedness: 0,     // ⭐ Preparación Examen FING (Nivel 6)
-        certifiedMastery: false, // 🏆 Certificación de Maestría Demostrada
-        totalCorrect: 0
-      }
+      "patron-dif-cuadrados": emptyProg(),
+      "patron-valor-absoluto": emptyProg(),
+      "patron-ruffini-factorizacion": emptyProg()
     }
   };
 }

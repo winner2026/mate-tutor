@@ -8,6 +8,7 @@ import ExamSimulator from './components/ExamSimulator';
 import FastPatternsView from './components/FastPatternsView';
 import PrerequisitesView from './components/PrerequisitesView';
 import AdaptiveMasteryView from './components/AdaptiveMasteryView';
+import PostStudyTest from './components/PostStudyTest';
 import { CURRICULUM } from './data/curriculum';
 
 export default function App() {
@@ -44,13 +45,13 @@ export default function App() {
     setMode('theory');
   };
 
-  const handleFinishDiagnostic = (recommendedLevelId) => {
+  const handleFinishDiagnostic = (recommendedLevelId, targetMode = 'theory') => {
     const targetLvl = CURRICULUM.find(l => l.id === recommendedLevelId) || CURRICULUM[0];
     if (targetLvl && targetLvl.topics[0]) {
       setSelectedTopic(targetLvl.topics[0]);
     }
     setView('learn');
-    setMode('theory');
+    setMode(targetMode);
   };
 
   return (
@@ -116,6 +117,14 @@ export default function App() {
 
           {currentView === 'exam' && (
             <ExamSimulator />
+          )}
+
+          {currentView === 'post-study' && (
+            <PostStudyTest
+              completedTopicsCount={completedTopics.length}
+              totalTopicsCount={totalTopicsCount}
+              onGoToLevel={handleFinishDiagnostic}
+            />
           )}
         </main>
       </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target } from 'lucide-react';
+import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target, GraduationCap } from 'lucide-react';
 
 export default function Navbar({ progressPercent, streak, currentView, setView }) {
   return (
@@ -85,6 +85,14 @@ export default function Navbar({ progressPercent, streak, currentView, setView }
           style={{ padding: '8px 12px', fontSize: '0.82rem' }}
         >
           <FileText size={16} color="#F59E0B" /> Exámenes FING
+        </button>
+
+        <button
+          onClick={() => setView('post-study')}
+          className={currentView === 'post-study' ? 'btn-primary' : 'btn-secondary'}
+          style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'post-study' ? '#10B981' : 'rgba(16, 185, 129, 0.35)', color: currentView === 'post-study' ? '#FFFFFF' : '#34D399' }}
+        >
+          <GraduationCap size={16} color="#34D399" /> Prueba Final (25)
         </button>
       </div>
 
