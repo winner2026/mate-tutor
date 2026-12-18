@@ -12,11 +12,26 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
   const [isAllDone, setIsAllDone] = useState(false);
 
   useEffect(() => {
-    setCurrentExIndex(0);
+    let startIdx = 0;
+    let initialCorrect = 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem('fing_exercise_progress') || '{}');
+      const topicProg = saved[topic?.id];
+      if (topicProg) {
+        if (typeof topicProg.lastIndex === 'number' && topicProg.lastIndex < (topic?.exercises?.length || 0)) {
+          startIdx = topicProg.lastIndex;
+        }
+        if (Array.isArray(topicProg.correctIds)) {
+          initialCorrect = topicProg.correctIds.length;
+        }
+      }
+    } catch {}
+
+    setCurrentExIndex(startIdx);
     setSelectedOption(null);
     setIsSubmitted(false);
     setHintsUsed(0);
-    setCompletedCount(0);
+    setCompletedCount(initialCorrect);
     setIsAllDone(false);
   }, [topic?.id]);
 
@@ -59,9 +74,27 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
   const handleSubmit = () => {
     if (selectedOption === null) return;
     setIsSubmitted(true);
-    if (selectedOption === exercise.correctAnswer) {
+    const isCorrect = selectedOption === exercise.correctAnswer;
+    if (isCorrect) {
       setCompletedCount(prev => prev + 1);
     }
+
+    try {
+      const all = JSON.parse(localStorage.getItem('fing_exercise_progress') || '{}');
+      const prev = all[topic.id] || { answeredIds: [], correctIds: [], lastIndex: 0 };
+      const answeredSet = new Set(prev.answeredIds || []);
+      const correctSet = new Set(prev.correctIds || []);
+      answeredSet.add(exercise.id);
+      if (isCorrect) correctSet.add(exercise.id);
+
+      all[topic.id] = {
+        answeredIds: Array.from(answeredSet),
+        correctIds: Array.from(correctSet),
+        lastIndex: Math.min(currentExIndex + 1, topic.exercises.length - 1),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem('fing_exercise_progress', JSON.stringify(all));
+    } catch {}
   };
 
   const handleNext = () => {

@@ -17,6 +17,7 @@ import {
 import MathView from './MathView';
 import FormattedText from './FormattedText';
 import { CURRICULUM } from '../data/curriculum';
+import { saveCloudProgress } from '../lib/cloudSync';
 
 const POST_STUDY_QUESTIONS = [
   // 1-3: CONJUNTOS
@@ -559,6 +560,19 @@ export default function PostStudyTest({ completedTopicsCount = 0, totalTopicsCou
 
   const finishTest = () => {
     setPhase('results');
+    try {
+      const prevHist = JSON.parse(localStorage.getItem('fing_post_study_history') || '[]');
+      const correctCount = questions.reduce((acc, q) => acc + (answers[q.id] === q.correctAnswer ? 1 : 0), 0);
+      const nextHist = [
+        ...prevHist.slice(-19),
+        { date: new Date().toISOString(), score: correctCount, total: questions.length, seconds: elapsedSeconds }
+      ];
+      localStorage.setItem('fing_post_study_history', JSON.stringify(nextHist));
+      saveCloudProgress({
+        postStudyHistory: nextHist,
+        lastPostStudyIds: questions.map((q) => q.id)
+      });
+    } catch {}
   };
 
   const answeredCount = Object.keys(answers).length;

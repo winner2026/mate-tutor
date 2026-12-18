@@ -1,7 +1,7 @@
 import React from 'react';
-import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target, GraduationCap } from 'lucide-react';
+import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target, GraduationCap, Download } from 'lucide-react';
 
-export default function Navbar({ progressPercent, streak, currentView, setView }) {
+export default function Navbar({ progressPercent, streak, currentView, setView, onDownloadPdf }) {
   return (
     <header style={{
       gridColumn: '1 / -1',
@@ -103,7 +103,7 @@ export default function Navbar({ progressPercent, streak, currentView, setView }
           <span>{streak} Días</span>
         </div>
 
-        <div style={{ width: '140px' }}>
+        <div style={{ width: '120px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#9CA3AF', marginBottom: '4px' }}>
             <span>Progreso</span>
             <span style={{ fontWeight: 600, color: '#818CF8' }}>{progressPercent}%</span>
@@ -117,6 +117,15 @@ export default function Navbar({ progressPercent, streak, currentView, setView }
             }} />
           </div>
         </div>
+
+        <button
+          onClick={onDownloadPdf}
+          title="Descargar informe PDF con tu avance real hasta este momento"
+          className="btn-secondary"
+          style={{ padding: '7px 12px', fontSize: '0.8rem', borderColor: 'rgba(129, 140, 248, 0.4)', color: '#C7D2FE' }}
+        >
+          <Download size={15} color="#818CF8" /> PDF Avance
+        </button>
       </div>
     </header>
   );

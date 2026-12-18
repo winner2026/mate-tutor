@@ -10,6 +10,13 @@ import PrerequisitesView from './components/PrerequisitesView';
 import AdaptiveMasteryView from './components/AdaptiveMasteryView';
 import PostStudyTest from './components/PostStudyTest';
 import { CURRICULUM } from './data/curriculum';
+import {
+  fetchAuthStatus,
+  fetchCloudProgress,
+  saveCloudProgress,
+  logoutUser
+} from './lib/cloudSync';
+import { downloadRealProgressPdf } from './lib/progressReportPdf';
 
 export default function App() {
   const [currentView, setView] = useState('learn'); // 'learn' | 'patterns' | 'diagnostic' | 'exam'
@@ -23,13 +30,62 @@ export default function App() {
       return [];
     }
   });
-  const [streak, setStreak] = useState(3);
+  const [streak, setStreak] = useState(1);
+  const [user, setUser] = useState(null);
+  const [authConfigured, setAuthConfigured] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const status = await fetchAuthStatus();
+      if (!active) return;
+      setAuthConfigured(!!status.configured);
+      setUser(status.user || null);
+
+      if (status.user) {
+        const cloud = await fetchCloudProgress();
+        if (!active || !cloud) return;
+
+        setCompletedTopics((local) => {
+          const merged = Array.from(new Set([...local, ...(cloud.completedTopics || [])]));
+          try {
+            localStorage.setItem('fing_completed_topics', JSON.stringify(merged));
+          } catch {}
+          if (merged.length > (cloud.completedTopics || []).length) {
+            saveCloudProgress({ completedTopics: merged });
+          }
+          return merged;
+        });
+
+        if (cloud.streak) setStreak(cloud.streak);
+        try {
+          if (cloud.lastPostStudyIds?.length) {
+            localStorage.setItem('fing_last_post_study_ids', JSON.stringify(cloud.lastPostStudyIds));
+          }
+          if (cloud.postStudyHistory?.length) {
+            localStorage.setItem('fing_post_study_history', JSON.stringify(cloud.postStudyHistory));
+          }
+        } catch {}
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem('fing_completed_topics', JSON.stringify(completedTopics));
     } catch (e) {}
-  }, [completedTopics]);
+    if (user) {
+      saveCloudProgress({ completedTopics }).then((res) => {
+        if (res?.streak) setStreak(res.streak);
+      });
+    }
+  }, [completedTopics, user]);
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setUser(null);
+  };
 
   // Calculate total topics across curriculum
   const totalTopicsCount = CURRICULUM.reduce((acc, lvl) => acc + lvl.topics.length, 0);
@@ -62,6 +118,7 @@ export default function App() {
         streak={streak}
         currentView={currentView}
         setView={setView}
+        onDownloadPdf={() => downloadRealProgressPdf({ completedTopics, streak })}
       />
 
       {/* Main Container */}
