@@ -5,7 +5,7 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
   return (
     <header className="navbar-header">
       {/* Brand */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
         <div style={{
           width: '36px',
           height: '36px',
@@ -14,15 +14,16 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          flexShrink: 0,
           boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)'
         }}>
           <BrainCircuit size={20} color="#FFFFFF" />
         </div>
         <div>
-          <h1 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#F9FAFB', margin: 0 }}>
+          <h1 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#F9FAFB', margin: 0, whiteSpace: 'nowrap' }}>
             Tutor FING <span style={{ fontSize: '0.72rem', padding: '2px 7px', borderRadius: '12px', background: 'rgba(99, 102, 241, 0.2)', color: '#818CF8', border: '1px solid rgba(99, 102, 241, 0.3)' }}>Udelar</span>
           </h1>
-          <p className="navbar-brand-sub" style={{ fontSize: '0.72rem', color: '#9CA3AF', margin: 0 }}>Preparación Cálculo I & Gal 1</p>
+          <p className="navbar-brand-sub" style={{ fontSize: '0.72rem', color: '#9CA3AF', margin: 0, whiteSpace: 'nowrap' }}>Preparación Cálculo I & Gal 1</p>
         </div>
       </div>
 
@@ -111,7 +112,7 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           onClick={onDownloadPdf}
           title="Descargar informe PDF con tu avance real hasta este momento"
           className="btn-secondary"
-          style={{ padding: '7px 12px', fontSize: '0.8rem', borderColor: 'rgba(129, 140, 248, 0.4)', color: '#C7D2FE' }}
+          style={{ padding: '7px 12px', fontSize: '0.8rem', borderColor: 'rgba(129, 140, 248, 0.4)', color: '#C7D2FE', whiteSpace: 'nowrap', flexShrink: 0 }}
         >
           <Download size={15} color="#818CF8" /> PDF Avance
         </button>

@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle, Lock, BookOpen, ChevronRight, Sparkles, Compass, AlertTriangle, X } from 'lucide-react';
 import { CURRICULUM } from '../data/curriculum';
 import { evaluatePrerequisites } from '../data/prerequisites';
+import FormattedText from './FormattedText';
 
 export default function Sidebar({ selectedTopic, setSelectedTopic, completedTopics, currentLevelId, isOpen = false, onClose }) {
   let lastPillar = null;
@@ -84,11 +85,11 @@ export default function Sidebar({ selectedTopic, setSelectedTopic, completedTopi
                     background: isCurrentLevel ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
                     border: isCurrentLevel ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid transparent'
                   }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span className={`badge ${level.badgeClass}`} style={{ fontSize: '0.7rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                      <span className={`badge ${level.badgeClass}`} style={{ fontSize: '0.7rem', whiteSpace: 'nowrap', flexShrink: 0 }}>
                         Nivel {lvlIdx}
                       </span>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: isCurrentLevel ? '#F9FAFB' : '#D1D5DB' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: isCurrentLevel ? '#F9FAFB' : '#D1D5DB', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {level.title.split(':')[1] || level.title}
                       </span>
                     </div>
@@ -141,7 +142,7 @@ export default function Sidebar({ selectedTopic, setSelectedTopic, completedTopi
                               <BookOpen size={14} style={{ opacity: isSelected ? 1 : 0.6, flexShrink: 0 }} />
                             )}
                             <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {topic.title}
+                              <FormattedText text={topic.title} />
                             </span>
                           </div>
                           {isSelected && <ChevronRight size={14} color="#818CF8" style={{ flexShrink: 0 }} />}

@@ -17,10 +17,10 @@ export default function TheoryLesson({ topic, onStartPractice, levelInfo }) {
           <span style={{ fontSize: '0.85rem', color: '#9CA3AF' }}>Lección Teórica</span>
         </div>
         <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#F9FAFB', marginBottom: '6px' }}>
-          {topic.title}
+          <FormattedText text={topic.title} />
         </h1>
         <p style={{ fontSize: '1rem', color: '#9CA3AF' }}>
-          {topic.subtitle}
+          <FormattedText text={topic.subtitle} />
         </p>
       </div>
 
@@ -36,13 +36,15 @@ export default function TheoryLesson({ topic, onStartPractice, levelInfo }) {
 
         {/* Formulas Grid */}
         {topic.theory.formulas && topic.theory.formulas.length > 0 && (
-          <div style={{ marginTop: '20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+          <div className="formulas-grid" style={{ marginTop: '20px' }}>
             {topic.theory.formulas.map((form, idx) => (
               <div key={idx} style={{
                 background: 'rgba(0, 0, 0, 0.4)',
                 border: '1px solid rgba(99, 102, 241, 0.25)',
                 borderRadius: '10px',
-                padding: '14px 18px'
+                padding: '14px 16px',
+                minWidth: 0,
+                maxWidth: '100%'
               }}>
                 <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#818CF8', fontWeight: 600, marginBottom: '6px' }}>
                   {form.label}
@@ -55,7 +57,7 @@ export default function TheoryLesson({ topic, onStartPractice, levelInfo }) {
       </div>
 
       {/* Tips and Pitfalls Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+      <div className="tips-pitfalls-grid" style={{ marginBottom: '28px' }}>
         {/* Consejo del Profesor */}
         <div className="glass-card" style={{ padding: '20px', borderLeft: '4px solid #10B981' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', color: '#34D399' }}>

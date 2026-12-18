@@ -51,7 +51,7 @@ export default function PrerequisitesView() {
 
       {/* TAB 1: Matriz de Reflejos */}
       {activeTab === 'reflejos' && (
-        <div className="animate-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(480px, 1fr))', gap: '16px' }}>
+        <div className="animate-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '16px' }}>
           {REFLEX_MATRIX.map((item, idx) => (
             <div key={idx} className="glass-card" style={{ padding: '20px', borderLeft: '4px solid #6366F1' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#818CF8', fontWeight: 800, marginBottom: '6px' }}>
@@ -121,7 +121,7 @@ export default function PrerequisitesView() {
                 {block.description}
               </p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '12px' }}>
                 {block.levels.map((lvl, lIdx) => (
                   <div key={lIdx} className="glass-card" style={{ padding: '14px 16px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>

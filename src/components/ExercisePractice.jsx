@@ -139,7 +139,7 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
             ¡Tema Dominado con Éxito!
           </h2>
           <p style={{ color: '#9CA3AF', fontSize: '1rem', marginBottom: '28px' }}>
-            Completaste los ejercicios prácticos de <strong>{topic.title}</strong> ({completedCount} de {topic.exercises.length} aciertos en el primer intento).
+            Completaste los ejercicios prácticos de <strong><FormattedText text={topic.title} /></strong> ({completedCount} de {topic.exercises.length} aciertos en el primer intento).
           </p>
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
@@ -163,7 +163,7 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
           <button onClick={onBackToTheory} style={{ background: 'none', border: 'none', color: '#818CF8', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
             ← Ver Teoría
           </button>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#F9FAFB' }}>{topic.title}</h2>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#F9FAFB' }}><FormattedText text={topic.title} /></h2>
         </div>
         <div style={{ fontSize: '0.85rem', color: '#9CA3AF', background: 'rgba(255, 255, 255, 0.05)', padding: '6px 14px', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
           Ejercicio {currentExIndex + 1} de {topic.exercises.length}
