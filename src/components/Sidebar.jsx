@@ -1,33 +1,43 @@
 import React from 'react';
-import { CheckCircle, Lock, BookOpen, ChevronRight, Sparkles, Compass, AlertTriangle } from 'lucide-react';
+import { CheckCircle, Lock, BookOpen, ChevronRight, Sparkles, Compass, AlertTriangle, X } from 'lucide-react';
 import { CURRICULUM } from '../data/curriculum';
 import { evaluatePrerequisites } from '../data/prerequisites';
 
-export default function Sidebar({ selectedTopic, setSelectedTopic, completedTopics, currentLevelId }) {
+export default function Sidebar({ selectedTopic, setSelectedTopic, completedTopics, currentLevelId, isOpen = false, onClose }) {
   let lastPillar = null;
 
   return (
-    <aside style={{
-      background: 'rgba(17, 24, 39, 0.6)',
-      backdropFilter: 'blur(12px)',
-      borderRight: '1px solid rgba(255, 255, 255, 0.08)',
-      padding: '20px 16px',
-      overflowY: 'auto',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '24px'
-    }}>
+    <aside
+      className={`sidebar-panel ${isOpen ? 'open' : ''}`}
+      style={{
+        background: 'rgba(17, 24, 39, 0.96)',
+        backdropFilter: 'blur(12px)',
+        borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+        padding: '20px 16px',
+        overflowY: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '24px'
+      }}
+    >
       <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', gap: '8px' }}>
           <div>
             <h2 style={{ fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9CA3AF', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Compass size={16} color="#818CF8" /> Mapa Cognitivo FING
             </h2>
             <p style={{ fontSize: '0.72rem', color: '#6B7280', margin: 0 }}>Evolución: Fundamentos → Integración</p>
           </div>
-          <span style={{ fontSize: '0.75rem', background: 'rgba(99, 102, 241, 0.2)', color: '#818CF8', padding: '2px 8px', borderRadius: '10px', fontWeight: 600 }}>
-            {completedTopics.length} Completados
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ fontSize: '0.75rem', background: 'rgba(99, 102, 241, 0.2)', color: '#818CF8', padding: '2px 8px', borderRadius: '10px', fontWeight: 600 }}>
+              {completedTopics.length}
+            </span>
+            {onClose && (
+              <button onClick={onClose} className="sidebar-close-btn" aria-label="Cerrar menú de temas">
+                <X size={16} />
+              </button>
+            )}
+          </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

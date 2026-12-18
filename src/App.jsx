@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Menu } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import TheoryLesson from './components/TheoryLesson';
@@ -33,6 +34,7 @@ export default function App() {
   const [streak, setStreak] = useState(1);
   const [user, setUser] = useState(null);
   const [authConfigured, setAuthConfigured] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -111,18 +113,41 @@ export default function App() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', overflow: 'hidden', backgroundColor: 'var(--bg-main)' }}>
+    <div className="app-shell">
       {/* Top Navbar */}
       <Navbar
         progressPercent={progressPercent}
         streak={streak}
         currentView={currentView}
-        setView={setView}
+        setView={(v) => {
+          setView(v);
+          setMobileSidebarOpen(false);
+        }}
         onDownloadPdf={() => downloadRealProgressPdf({ completedTopics, streak })}
       />
 
+      {/* Mobile Topics Bar (visible only < 901px in learn mode) */}
+      {currentView === 'learn' && (
+        <div className="mobile-topics-bar">
+          <button
+            onClick={() => setMobileSidebarOpen(true)}
+            className="btn-secondary"
+            style={{ padding: '7px 12px', fontSize: '0.82rem' }}
+          >
+            <Menu size={16} color="#818CF8" /> Temas ({completedTopics.length}/{totalTopicsCount})
+          </button>
+          <span style={{ fontSize: '0.78rem', color: '#9CA3AF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '55%' }}>
+            {selectedTopic?.title}
+          </span>
+        </div>
+      )}
+
       {/* Main Container */}
-      <div style={{ flex: 1, display: 'grid', gridTemplateColumns: currentView === 'learn' ? '280px 1fr' : '1fr', overflow: 'hidden' }}>
+      <div className={`app-body ${currentView === 'learn' ? 'with-sidebar' : ''}`}>
+        {currentView === 'learn' && mobileSidebarOpen && (
+          <div className="sidebar-backdrop" onClick={() => setMobileSidebarOpen(false)} />
+        )}
+
         {/* Sidebar (only in learn mode) */}
         {currentView === 'learn' && (
           <Sidebar
@@ -130,14 +155,17 @@ export default function App() {
             setSelectedTopic={(t) => {
               setSelectedTopic(t);
               setMode('theory');
+              setMobileSidebarOpen(false);
             }}
             completedTopics={completedTopics}
             currentLevelId={currentLevel.id}
+            isOpen={mobileSidebarOpen}
+            onClose={() => setMobileSidebarOpen(false)}
           />
         )}
 
         {/* Content Area */}
-        <main style={{ overflowY: 'auto', flex: 1, background: 'radial-gradient(ellipse at top, #111827 0%, #0B0F19 100%)' }}>
+        <main className="app-main">
           {currentView === 'learn' && (
             <>
               {mode === 'theory' ? (

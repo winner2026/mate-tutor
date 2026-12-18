@@ -3,23 +3,12 @@ import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target, G
 
 export default function Navbar({ progressPercent, streak, currentView, setView, onDownloadPdf }) {
   return (
-    <header style={{
-      gridColumn: '1 / -1',
-      height: '64px',
-      background: 'rgba(17, 24, 39, 0.85)',
-      backdropFilter: 'blur(16px)',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '0 24px',
-      zIndex: 50
-    }}>
+    <header className="navbar-header">
       {/* Brand */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div style={{
-          width: '38px',
-          height: '38px',
+          width: '36px',
+          height: '36px',
           borderRadius: '10px',
           background: 'linear-gradient(135deg, #6366F1 0%, #4338CA 100%)',
           display: 'flex',
@@ -27,18 +16,18 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           justifyContent: 'center',
           boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)'
         }}>
-          <BrainCircuit size={22} color="#FFFFFF" />
+          <BrainCircuit size={20} color="#FFFFFF" />
         </div>
         <div>
-          <h1 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#F9FAFB', margin: 0 }}>
-            Tutor FING <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '12px', background: 'rgba(99, 102, 241, 0.2)', color: '#818CF8', border: '1px solid rgba(99, 102, 241, 0.3)' }}>Udelar</span>
+          <h1 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#F9FAFB', margin: 0 }}>
+            Tutor FING <span style={{ fontSize: '0.72rem', padding: '2px 7px', borderRadius: '12px', background: 'rgba(99, 102, 241, 0.2)', color: '#818CF8', border: '1px solid rgba(99, 102, 241, 0.3)' }}>Udelar</span>
           </h1>
-          <p style={{ fontSize: '0.75rem', color: '#9CA3AF', margin: 0 }}>Preparación Cálculo I & Gal 1</p>
+          <p className="navbar-brand-sub" style={{ fontSize: '0.72rem', color: '#9CA3AF', margin: 0 }}>Preparación Cálculo I & Gal 1</p>
         </div>
       </div>
 
       {/* Quick Nav / Modes */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div className="navbar-nav">
         <button
           onClick={() => setView('learn')}
           className={currentView === 'learn' ? 'btn-primary' : 'btn-secondary'}
@@ -97,13 +86,13 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
       </div>
 
       {/* Progress Metrics */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#F59E0B', fontWeight: 600, fontSize: '0.9rem' }}>
-          <Flame size={18} />
-          <span>{streak} Días</span>
+      <div className="navbar-metrics">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#F59E0B', fontWeight: 600, fontSize: '0.85rem' }}>
+          <Flame size={16} />
+          <span>{streak}d</span>
         </div>
 
-        <div style={{ width: '120px' }}>
+        <div className="navbar-progress-box">
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#9CA3AF', marginBottom: '4px' }}>
             <span>Progreso</span>
             <span style={{ fontWeight: 600, color: '#818CF8' }}>{progressPercent}%</span>
