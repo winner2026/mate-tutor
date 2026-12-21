@@ -153,6 +153,31 @@ runTest('3. Práctica abierta de ejercicio de transferencia (ex-0-2d) registra t
   assert(out.transferRecorded === true, 'Debe registrar transferencia para ex-0-2d');
 });
 
+runTest('4. Hidratación automática desde fing_exercise_progress (perfil sincronizado) sin fabricar retención/transferencia', () => {
+  const storage = createMemoryStorage();
+  storage.setItem(
+    'fing_exercise_progress',
+    JSON.stringify({
+      'aritmetica-operatoria': {
+        answeredIds: ['ex-0-1', 'ex-0-2', 'ex-0-3'],
+        correctIds: ['ex-0-1', 'ex-0-2'],
+        lastIndex: 3,
+        updatedAt: '2026-12-20T10:00:00.000Z'
+      }
+    })
+  );
+
+  const dash = loadDashboardEvaluation({ studentId: 'local-student', storage });
+  const comp = dash.readinessReport.competencyResults.find(
+    r => r.competencyId === 'pi-comp-alg-operatoria'
+  );
+  assert(comp && comp.state === 'INSUFFICIENT_EVIDENCE', `Esperado INSUFFICIENT_EVIDENCE, recibido ${comp?.state}`);
+  assert(comp.mastery.status === 'DEVELOPING', `Dominio esperado DEVELOPING, recibido ${comp.mastery.status}`);
+  assert(comp.retention.status === 'NOT_ASSESSED', 'No debe fabricar retención');
+  assert(comp.transfer.status === 'NOT_ASSESSED', 'No debe fabricar transferencia');
+  assert(dash.readinessReport.evidenceCoverage.assessedCompetencies >= 1, 'Debe reflejar al menos 1 competencia evaluada');
+});
+
 const passed = results.filter(r => r.status === 'PASS').length;
 const failed = results.filter(r => r.status === 'FAIL').length;
 console.log(`Practice Evolution Bridge Tests: ${passed}/${results.length} passed, ${failed} failed`);
