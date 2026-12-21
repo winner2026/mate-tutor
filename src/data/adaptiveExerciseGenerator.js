@@ -232,14 +232,25 @@ function generateDifCuadrados(level, idx) {
     });
   }
 
-  // Nivel 11: Estilo FING
-  const a = idx + 2;
+  if (level === 11) {
+    const a = idx + 2;
+    return buildQuestion({
+      id, level, type,
+      question: `⭐ ESTILO FING: Calcula $\\lim_{x \\to ${a}} \\frac{x^2 - ${a * a}}{x - ${a}}$:`,
+      correct: `$${2 * a}$`,
+      distractors: [`$0$`, `$${a}$`, `No existe`],
+      explanation: `Para $x \\neq ${a}$, $\\frac{(x-${a})(x+${a})}{x-${a}} = x+${a} \\xrightarrow[x\\to ${a}]{} ${2 * a}$.`
+    });
+  }
+
+  // Nivel 12: Maestría FING
+  const p = idx + 2;
   return buildQuestion({
     id, level, type,
-    question: `⭐ ESTILO FING: Calcula $\\lim_{x \\to ${a}} \\frac{x^2 - ${a * a}}{x - ${a}}$:`,
-    correct: `$${2 * a}$`,
-    distractors: [`$0$`, `$${a}$`, `No existe`],
-    explanation: `Para $x \\neq ${a}$, $\\frac{(x-${a})(x+${a})}{x-${a}} = x+${a} \\xrightarrow[x\\to ${a}]{} ${2 * a}$.`
+    question: `🏆 MAESTRÍA FING: Determina $m \\in \\mathbb{R}$ tal que $\\lim_{x \\to ${p}} \\frac{x^2 - ${p * p}}{x - ${p}} = m$:`,
+    correct: `$m = ${2 * p}$`,
+    distractors: [`$m = ${p}$`, `$m = ${p * p}$`, `$m = 0$`],
+    explanation: `Cancelando $(x-${p})$ resulta $x+${p}$, cuyo límite cuando $x \\to ${p}$ es $2(${p})=${2 * p}$.`
   });
 }
 
@@ -627,7 +638,7 @@ export function build12LevelPatternBank(patternId) {
   const gen = GENERATORS[patternId];
   if (!gen) return [];
   const bank = [];
-  for (let level = 0; level <= 11; level += 1) {
+  for (let level = 0; level <= 12; level += 1) {
     for (let idx = 0; idx < 10; idx += 1) {
       bank.push(gen(level, idx));
     }
