@@ -17,6 +17,7 @@ export default function AdaptiveMasteryView() {
 
   const [selectedOption, setSelectedOption] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedQuestion, setSubmittedQuestion] = useState(null);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
   useEffect(() => {
@@ -40,7 +41,9 @@ export default function AdaptiveMasteryView() {
 
   // Find unanswered or pick next question in level bank
   const answeredIds = patternProg.history.map(h => h.questionId);
-  const currentQuestion = availableQuestions.find(q => !answeredIds.includes(q.id)) || availableQuestions[0] || activePattern.bank[0];
+  const nextQuestion = availableQuestions.find(q => !answeredIds.includes(q.id)) || availableQuestions[0] || activePattern.bank[0];
+  const currentQuestion = isSubmitted && submittedQuestion ? submittedQuestion : nextQuestion;
+  const displayLevel = isSubmitted && submittedQuestion ? submittedQuestion.level : currentLevel;
 
   const handleSelectOption = (idx) => {
     if (isSubmitted) return;
@@ -50,6 +53,7 @@ export default function AdaptiveMasteryView() {
   const handleSubmitAnswer = () => {
     if (selectedOption === null || isSubmitted) return;
     const isCorrect = selectedOption === currentQuestion.correctAnswer;
+    setSubmittedQuestion(currentQuestion);
     setIsSubmitted(true);
 
     const updatedState = processAnswer(userState, selectedPatternId, currentQuestion, isCorrect);
@@ -69,6 +73,7 @@ export default function AdaptiveMasteryView() {
   const handleNextQuestion = () => {
     setSelectedOption(null);
     setIsSubmitted(false);
+    setSubmittedQuestion(null);
     setFeedbackMsg(null);
   };
 
@@ -85,6 +90,7 @@ export default function AdaptiveMasteryView() {
     setUserState(newState);
     setSelectedOption(null);
     setIsSubmitted(false);
+    setSubmittedQuestion(null);
     setFeedbackMsg(null);
   };
 
@@ -114,6 +120,7 @@ export default function AdaptiveMasteryView() {
                 setSelectedPatternId(pat.id);
                 setSelectedOption(null);
                 setIsSubmitted(false);
+                setSubmittedQuestion(null);
                 setFeedbackMsg(null);
               }}
               style={{
@@ -202,6 +209,7 @@ export default function AdaptiveMasteryView() {
                     setUserState(newState);
                     setSelectedOption(null);
                     setIsSubmitted(false);
+                    setSubmittedQuestion(null);
                     setFeedbackMsg(null);
                   }
                 }}
@@ -264,7 +272,7 @@ export default function AdaptiveMasteryView() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span className="badge badge-nivel-0" style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#34D399', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                {LEVEL_THRESHOLDS[currentLevel]?.name}
+                {LEVEL_THRESHOLDS[displayLevel]?.name}
               </span>
               {currentQuestion?.isContrast && (
                 <span style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#FBBF24', padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700, border: '1px solid rgba(245, 158, 11, 0.4)' }}>
@@ -278,7 +286,7 @@ export default function AdaptiveMasteryView() {
               )}
             </div>
             <span style={{ fontSize: '0.8rem', color: '#9CA3AF', fontWeight: 600 }}>
-              Objetivo: {LEVEL_THRESHOLDS[currentLevel]?.label}
+              Objetivo: {LEVEL_THRESHOLDS[displayLevel]?.label}
             </span>
           </div>
 
