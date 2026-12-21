@@ -106,6 +106,7 @@ export const CURRICULUM = [
             "id": "ex-0-1c",
             "question": "Reduce correctamente la expresión respetando signos y paréntesis: $3x - [2x - (4 - x)]$",
             "type": "mcq",
+            "mathValidation": { "type": "numeric", "expected": "4" },
             "options": [
               "$4$",
               "$2x - 4$",
@@ -126,6 +127,7 @@ export const CURRICULUM = [
             "tier": 2,
             "question": "Calcula el valor reducido de la potencia con fracciones: $$\\left(\\frac{1/3}{2/5}\\right)^{-2}$$",
             "type": "mcq",
+            "mathValidation": { "type": "numeric", "expected": "36/25" },
             "options": [
               "$\\frac{25}{36}$",
               "$\\frac{36}{25}$",
@@ -293,6 +295,7 @@ export const CURRICULUM = [
             "tier": 1,
             "question": "Factoriza extrayendo el máximo factor común: $2x + 12x^3$",
             "type": "mcq",
+            "mathValidation": { "type": "algebraic", "expected": "2x(1 + 6x^2)" },
             "options": [
               "$2x(1 + 6x^2)$",
               "$2x(6x^2)$",
@@ -310,6 +313,7 @@ export const CURRICULUM = [
             "tier": 1,
             "question": "Factoriza la diferencia de cuadrados: $4t^2 - 9s^2$",
             "type": "mcq",
+            "mathValidation": { "type": "algebraic", "expected": "(2t - 3s)(2t + 3s)" },
             "options": [
               "$(2t - 3s)^2$",
               "$(2t - 3s)(2t + 3s)$",
@@ -327,6 +331,7 @@ export const CURRICULUM = [
             "tier": 2,
             "question": "Factoriza el trinomio cuadrático: $6x^2 - 5x - 6$",
             "type": "mcq",
+            "mathValidation": { "type": "algebraic", "expected": "(2x - 3)(3x + 2)" },
             "options": [
               "$(2x - 3)(3x + 2)$",
               "$(2x + 3)(3x - 2)$",
@@ -1117,6 +1122,7 @@ export const CURRICULUM = [
             "id": "ex-3-1",
             "question": "Resuelve la inecuación racional: $$\\frac{x - 3}{x + 2} \\le 1$$",
             "type": "mcq",
+            "mathValidation": { "type": "inequality", "expected": "(-2, +inf)" },
             "options": [
               "$(-2, +\\infty)$",
               "$(-\\infty, -2)$",
@@ -1134,6 +1140,7 @@ export const CURRICULUM = [
             "id": "ex-3-2",
             "question": "Resuelve la inecuación con valor absoluto: $|3x - 6| \\ge 9$",
             "type": "mcq",
+            "mathValidation": { "type": "inequality", "expected": "(-inf, -1] U [5, +inf)" },
             "options": [
               "$(-\\infty, -1] \\cup [5, +\\infty)$",
               "$[-1, 5]$",
@@ -1170,6 +1177,7 @@ export const CURRICULUM = [
             "tier": 1,
             "question": "Resuelve la desigualdad con valor absoluto: $|x| < 3$",
             "type": "mcq",
+            "mathValidation": { "type": "inequality", "expected": "(-3, 3)" },
             "options": [
               "$(-3, 3)$",
               "$[-3, 3]$",

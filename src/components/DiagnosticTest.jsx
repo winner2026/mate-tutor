@@ -3,6 +3,8 @@ import { DIAGNOSTIC_QUESTIONS } from '../data/curriculum';
 import { CheckCircle2, AlertCircle, ArrowRight, BrainCircuit, RotateCcw } from 'lucide-react';
 import MathView from './MathView';
 import FormattedText from './FormattedText';
+import { createAnalyticsCollector } from '../engines/evaluation/analytics/learningEventCollector';
+import { ASSESSMENT_MODES } from '../engines/evaluation/analytics/learningEventRegistry';
 
 export default function DiagnosticTest({ onFinishDiagnostic }) {
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -19,6 +21,19 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
     if (currentIdx < DIAGNOSTIC_QUESTIONS.length - 1) {
       setCurrentIdx(prev => prev + 1);
     } else {
+      const score = DIAGNOSTIC_QUESTIONS.reduce(
+        (acc, item, idx) => acc + (answers[idx] === item.correctAnswer ? 1 : 0),
+        0
+      );
+      try {
+        createAnalyticsCollector().recordAssessment({
+          mode: ASSESSMENT_MODES.PRETEST,
+          instrumentVersion: 'diagnostic-v1',
+          competenciesEvaluated: DIAGNOSTIC_QUESTIONS.map(d => d.levelTarget).filter(Boolean),
+          score,
+          maxScore: DIAGNOSTIC_QUESTIONS.length
+        });
+      } catch {}
       setIsCompleted(true);
     }
   };

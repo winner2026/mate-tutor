@@ -1,0 +1,48 @@
+// Máquina de estados explícita para el Tutor Socrático (Fase 5.4)
+
+export const DIALOGUE_STATES = {
+  DIAGNOSIS: 'DIAGNOSIS',
+  GUIDED_QUESTION: 'GUIDED_QUESTION',
+  STUDENT_RESPONSE: 'STUDENT_RESPONSE',
+  CONCEPT_REINFORCEMENT: 'CONCEPT_REINFORCEMENT',
+  RETURN_TO_EXERCISE: 'RETURN_TO_EXERCISE',
+  COMPLETED: 'COMPLETED'
+};
+
+export const ALLOWED_TRANSITIONS = {
+  [DIALOGUE_STATES.DIAGNOSIS]: [
+    DIALOGUE_STATES.GUIDED_QUESTION,
+    DIALOGUE_STATES.RETURN_TO_EXERCISE
+  ],
+  [DIALOGUE_STATES.GUIDED_QUESTION]: [
+    DIALOGUE_STATES.STUDENT_RESPONSE,
+    DIALOGUE_STATES.COMPLETED
+  ],
+  [DIALOGUE_STATES.STUDENT_RESPONSE]: [
+    DIALOGUE_STATES.GUIDED_QUESTION,
+    DIALOGUE_STATES.CONCEPT_REINFORCEMENT,
+    DIALOGUE_STATES.RETURN_TO_EXERCISE,
+    DIALOGUE_STATES.COMPLETED
+  ],
+  [DIALOGUE_STATES.CONCEPT_REINFORCEMENT]: [
+    DIALOGUE_STATES.GUIDED_QUESTION,
+    DIALOGUE_STATES.RETURN_TO_EXERCISE
+  ],
+  [DIALOGUE_STATES.RETURN_TO_EXERCISE]: [
+    DIALOGUE_STATES.COMPLETED
+  ],
+  [DIALOGUE_STATES.COMPLETED]: []
+};
+
+export function canTransition(fromState, toState) {
+  const allowed = ALLOWED_TRANSITIONS[fromState];
+  if (!allowed) return false;
+  return allowed.includes(toState);
+}
+
+export function transitionDialogueState(fromState, toState) {
+  if (!canTransition(fromState, toState)) {
+    throw new Error(`Transición de diálogo no permitida: ${fromState} -> ${toState}`);
+  }
+  return toState;
+}

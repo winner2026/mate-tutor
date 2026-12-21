@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target, GraduationCap, Download } from 'lucide-react';
+import { BookOpen, Award, Flame, BrainCircuit, FileText, CheckCircle2, Target, GraduationCap, Download, BarChart3 } from 'lucide-react';
 
 export default function Navbar({ progressPercent, streak, currentView, setView, onDownloadPdf }) {
   return (
@@ -83,6 +83,14 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'post-study' ? '#10B981' : 'rgba(16, 185, 129, 0.35)', color: currentView === 'post-study' ? '#FFFFFF' : '#34D399' }}
         >
           <GraduationCap size={16} color="#34D399" /> Prueba Final (25)
+        </button>
+
+        <button
+          onClick={() => setView('evolution')}
+          className={currentView === 'evolution' ? 'btn-primary' : 'btn-secondary'}
+          style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'evolution' ? '#6366F1' : 'rgba(99, 102, 241, 0.35)', color: currentView === 'evolution' ? '#FFFFFF' : '#A5B4FC' }}
+        >
+          <BarChart3 size={16} color="#A5B4FC" /> Mi Evolución
         </button>
       </div>
 

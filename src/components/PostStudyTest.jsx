@@ -18,6 +18,8 @@ import MathView from './MathView';
 import FormattedText from './FormattedText';
 import { CURRICULUM } from '../data/curriculum';
 import { saveCloudProgress } from '../lib/cloudSync';
+import { createAnalyticsCollector } from '../engines/evaluation/analytics/learningEventCollector';
+import { ASSESSMENT_MODES } from '../engines/evaluation/analytics/learningEventRegistry';
 
 const POST_STUDY_QUESTIONS = [
   // 1-3: CONJUNTOS
@@ -571,6 +573,13 @@ export default function PostStudyTest({ completedTopicsCount = 0, totalTopicsCou
       saveCloudProgress({
         postStudyHistory: nextHist,
         lastPostStudyIds: questions.map((q) => q.id)
+      });
+      createAnalyticsCollector().recordAssessment({
+        mode: ASSESSMENT_MODES.POSTTEST,
+        instrumentVersion: 'post-study-25-v1',
+        competenciesEvaluated: Array.from(new Set(questions.map((q) => q.area))),
+        score: correctCount,
+        maxScore: questions.length
       });
     } catch {}
   };

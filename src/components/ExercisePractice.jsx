@@ -1,12 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { HelpCircle, CheckCircle, XCircle, ArrowRight, RotateCcw, Lightbulb, Trophy, Sparkles } from 'lucide-react';
 import MathView from './MathView';
 import FormattedText from './FormattedText';
+import MathInput from './MathInput';
+import TutorFeedback from './TutorFeedback';
+import TutorDialogue from './practice/TutorDialogue';
+import { validateExerciseResponse } from '../engines/math/adapters/exerciseAdapter';
+import {
+  createInitialPracticeSession,
+  getExerciseInteraction,
+  evaluateOpenAttempt,
+  revealExerciseSolution
+} from '../engines/ai/core/practiceSessionHelper';
+import { createDialogueSessionStore, getExerciseDialogue } from '../engines/ai/dialogue/dialogueSession';
+import {
+  startSocraticDialogue,
+  submitDialogueResponse,
+  completeDialogueReturn
+} from '../engines/ai/dialogue/dialogueEngine';
+import { createPedagogicalMemoryManager } from '../engines/ai/memory/pedagogicalMemory';
+import { LEARNING_EVENT_TYPES } from '../engines/ai/memory/learningEventRecorder';
+import { recommendNextPractice } from '../engines/ai/adaptive/adaptiveReviewEngine';
+import { ADAPTIVE_ACTIONS } from '../engines/ai/adaptive/adaptiveDecision';
+import { createAnalyticsCollector } from '../engines/evaluation/analytics/learningEventCollector';
+import { ANALYTICS_EVENT_TYPES, ASSISTANCE_LEVELS } from '../engines/evaluation/analytics/learningEventRegistry';
+import { createRetentionManager } from '../engines/evaluation/retention/retentionRepository';
+import { createTransferManager } from '../engines/evaluation/transfer/transferRepository';
+import { recordPracticeEvaluation } from '../engines/evaluation/practiceEvolutionBridge';
 
-export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheory }) {
+export default function ExercisePractice({
+  topic,
+  levelId = null,
+  requestedExerciseId = null,
+  onReturnToEvolution = null,
+  onCompleteTopic,
+  onBackToTheory
+}) {
   const [currentExIndex, setCurrentExIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
+  const [textResponse, setTextResponse] = useState('');
+  const [validationResult, setValidationResult] = useState(null);
+  const [openTutorResult, setOpenTutorResult] = useState(null);
+  const [practiceSession, setPracticeSession] = useState(() => createInitialPracticeSession());
+  const [dialogueStore, setDialogueStore] = useState(() => createDialogueSessionStore());
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const memoryManagerRef = useRef(null);
+  if (!memoryManagerRef.current) {
+    memoryManagerRef.current = createPedagogicalMemoryManager();
+  }
+  const analyticsRef = useRef(null);
+  if (!analyticsRef.current) {
+    analyticsRef.current = createAnalyticsCollector();
+  }
+  const retentionManagerRef = useRef(null);
+  if (!retentionManagerRef.current) {
+    retentionManagerRef.current = createRetentionManager();
+  }
+  const transferManagerRef = useRef(null);
+  if (!transferManagerRef.current) {
+    transferManagerRef.current = createTransferManager();
+  }
   const [hintsUsed, setHintsUsed] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
   const [isAllDone, setIsAllDone] = useState(false);
@@ -27,13 +80,21 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
       }
     } catch {}
 
+    if (requestedExerciseId && topic?.exercises) {
+      const reqIdx = topic.exercises.findIndex(e => e.id === requestedExerciseId);
+      if (reqIdx >= 0) startIdx = reqIdx;
+    }
+
     setCurrentExIndex(startIdx);
     setSelectedOption(null);
+    setTextResponse('');
+    setValidationResult(null);
+    setOpenTutorResult(null);
     setIsSubmitted(false);
     setHintsUsed(0);
     setCompletedCount(initialCorrect);
     setIsAllDone(false);
-  }, [topic?.id]);
+  }, [topic?.id, requestedExerciseId]);
 
   if (!topic || !topic.exercises || topic.exercises.length === 0) {
     return (
@@ -71,10 +132,89 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
     setSelectedOption(idx);
   };
 
+  const isOpenMath = Boolean(exercise?.mathValidation);
+  const currentInteraction = getExerciseInteraction(practiceSession, exercise?.id);
+  const currentDialogue = isOpenMath ? getExerciseDialogue(dialogueStore, exercise?.id) : null;
+  const adaptiveRecommendation = isOpenMath
+    ? recommendNextPractice({
+        memory: memoryManagerRef.current.getMemory(),
+        currentLevelId: levelId,
+        currentTopicId: topic?.id,
+        currentExerciseId: exercise?.id
+      })
+    : null;
+  const recommendedExerciseIdx = adaptiveRecommendation?.recommendedExerciseId
+    ? topic.exercises.findIndex(e => e.id === adaptiveRecommendation.recommendedExerciseId)
+    : -1;
+
   const handleSubmit = () => {
-    if (selectedOption === null) return;
+    let res;
+    if (isOpenMath) {
+      if (!textResponse.trim()) return;
+      const evalOut = evaluateOpenAttempt({
+        sessionState: practiceSession,
+        exercise,
+        topicId: topic.id,
+        levelId,
+        studentResponse: textResponse
+      });
+      setPracticeSession(evalOut.updatedSessionState);
+      setOpenTutorResult({ diagnosis: evalOut.diagnosis, explanation: evalOut.explanation });
+
+      const wasAssisted = currentInteraction.attempts > 0 || currentInteraction.hintsShown > 0;
+      const evalBridgeOut = recordPracticeEvaluation({
+        memoryManager: memoryManagerRef.current,
+        retentionManager: retentionManagerRef.current,
+        transferManager: transferManagerRef.current,
+        analyticsCollector: analyticsRef.current,
+        exercise,
+        topicId: topic.id,
+        tier: currentTier,
+        isOpenMath: true,
+        studentResponse: textResponse,
+        validationResult: evalOut.validationResult,
+        diagnosis: evalOut.diagnosis,
+        explanation: evalOut.explanation,
+        assisted: wasAssisted
+      });
+
+      if (!evalOut.validationResult.valid) {
+        const started = startSocraticDialogue({
+          sessionStore: dialogueStore,
+          exerciseId: exercise.id,
+          diagnosis: evalOut.diagnosis
+        });
+        setDialogueStore(started.updatedStore);
+        memoryManagerRef.current.record({
+          type: LEARNING_EVENT_TYPES.SOCRATIC_DIALOGUE_STARTED,
+          exerciseId: exercise.id,
+          topicId: topic.id,
+          competencyId: evalBridgeOut.competencyId,
+          misconceptionId: evalOut.diagnosis.misconception?.id || null
+        });
+      }
+      res = evalOut.validationResult;
+    } else {
+      if (selectedOption === null) return;
+      res = validateExerciseResponse(exercise, selectedOption);
+      recordPracticeEvaluation({
+        memoryManager: memoryManagerRef.current,
+        retentionManager: retentionManagerRef.current,
+        transferManager: transferManagerRef.current,
+        analyticsCollector: analyticsRef.current,
+        exercise,
+        topicId: topic.id,
+        tier: currentTier,
+        isOpenMath: false,
+        studentResponse: selectedOption,
+        validationResult: res,
+        assisted: hintsUsed > 0
+      });
+    }
+
+    setValidationResult(res);
     setIsSubmitted(true);
-    const isCorrect = selectedOption === exercise.correctAnswer;
+    const isCorrect = res.valid;
     if (isCorrect) {
       setCompletedCount(prev => prev + 1);
     }
@@ -97,10 +237,68 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
     } catch {}
   };
 
+  const handleRetryOpen = () => {
+    setIsSubmitted(false);
+  };
+
+  const handleRevealOpenSolution = () => {
+    setPracticeSession(prev => revealExerciseSolution(prev, exercise.id));
+    analyticsRef.current.trackEvent({
+      eventType: ANALYTICS_EVENT_TYPES.SOLUTION_REVEALED,
+      competencyId: openTutorResult?.diagnosis?.concept || topic.id,
+      exerciseId: exercise.id,
+      assistanceLevel: ASSISTANCE_LEVELS.SOLUTION_REVEALED,
+      result: 'REVEALED',
+      source: 'OPEN_PRACTICE'
+    });
+  };
+
+  const handleDialogueSubmit = (studentReply) => {
+    const out = submitDialogueResponse({
+      sessionStore: dialogueStore,
+      exerciseId: exercise.id,
+      studentInput: studentReply
+    });
+    setDialogueStore(out.updatedStore);
+  };
+
+  const handleReturnFromDialogue = () => {
+    const out = completeDialogueReturn({
+      sessionStore: dialogueStore,
+      exerciseId: exercise.id
+    });
+    setDialogueStore(out.updatedStore);
+    memoryManagerRef.current.record({
+      type: LEARNING_EVENT_TYPES.SOCRATIC_DIALOGUE_COMPLETED,
+      exerciseId: exercise.id,
+      topicId: topic.id,
+      competencyId: openTutorResult?.diagnosis?.concept || topic.id
+    });
+    setIsSubmitted(false);
+  };
+
+  const handleJumpToRecommended = (idx) => {
+    if (idx < 0 || idx >= topic.exercises.length) return;
+    const targetEx = topic.exercises[idx];
+    const targetInt = getExerciseInteraction(practiceSession, targetEx?.id);
+    setCurrentExIndex(idx);
+    setSelectedOption(null);
+    setTextResponse(targetInt.lastStudentResponse || '');
+    setValidationResult(null);
+    setOpenTutorResult(null);
+    setIsSubmitted(false);
+    setHintsUsed(0);
+  };
+
   const handleNext = () => {
     if (currentExIndex < topic.exercises.length - 1) {
+      const nextEx = topic.exercises[currentExIndex + 1];
+      const nextInt = getExerciseInteraction(practiceSession, nextEx?.id);
       setCurrentExIndex(prev => prev + 1);
       setSelectedOption(null);
+      setTextResponse(nextInt.lastStudentResponse || '');
+      setValidationResult(null);
+      setOpenTutorResult(null);
       setIsSubmitted(false);
       setHintsUsed(0);
     } else {
@@ -112,6 +310,9 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
   const handleReset = () => {
     setCurrentExIndex(0);
     setSelectedOption(null);
+    setTextResponse('');
+    setValidationResult(null);
+    setOpenTutorResult(null);
     setIsSubmitted(false);
     setHintsUsed(0);
     setCompletedCount(0);
@@ -160,9 +361,16 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
-          <button onClick={onBackToTheory} style={{ background: 'none', border: 'none', color: '#818CF8', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
-            ← Ver Teoría
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
+            <button onClick={onBackToTheory} style={{ background: 'none', border: 'none', color: '#818CF8', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              ← Ver Teoría
+            </button>
+            {onReturnToEvolution && (
+              <button onClick={onReturnToEvolution} style={{ background: 'none', border: 'none', color: '#34D399', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
+                ← Volver a Mi Evolución
+              </button>
+            )}
+          </div>
           <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#F9FAFB' }}><FormattedText text={topic.title} /></h2>
         </div>
         <div style={{ fontSize: '0.85rem', color: '#9CA3AF', background: 'rgba(255, 255, 255, 0.05)', padding: '6px 14px', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
@@ -212,7 +420,20 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
           <FormattedText text={exercise.question} />
         </div>
 
-        {/* Options */}
+        {/* Open Math Input OR Multiple Choice Options */}
+        {isOpenMath ? (
+          <div>
+            <div style={{ fontSize: '0.82rem', color: '#A5B4FC', fontWeight: 700, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Respuesta Abierta (Validación Matemática Simbólica)
+            </div>
+            <MathInput
+              value={textResponse}
+              onChange={setTextResponse}
+              disabled={isSubmitted}
+              onSubmit={handleSubmit}
+            />
+          </div>
+        ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {exercise.options.map((opt, idx) => {
             const isSelected = selectedOption === idx;
@@ -294,6 +515,7 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
             );
           })}
         </div>
+        )}
 
         {/* Action Buttons & Hints */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '24px' }}>
@@ -315,9 +537,9 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
             {!isSubmitted ? (
               <button
                 onClick={handleSubmit}
-                disabled={selectedOption === null}
+                disabled={isOpenMath ? !textResponse.trim() : selectedOption === null}
                 className="btn-primary"
-                style={{ opacity: selectedOption === null ? 0.5 : 1 }}
+                style={{ opacity: (isOpenMath ? !textResponse.trim() : selectedOption === null) ? 0.5 : 1 }}
               >
                 Verificar Respuesta
               </button>
@@ -346,22 +568,81 @@ export default function ExercisePractice({ topic, onCompleteTopic, onBackToTheor
         </div>
       )}
 
-      {/* Explanation Feedback Card */}
-      {isSubmitted && (
+      {/* Tutor Feedback & Socratic Dialogue (Open Math) OR Legacy Explanation Feedback Card (MCQ) */}
+      {isOpenMath && openTutorResult && (
+        <>
+          <TutorFeedback
+            explanation={openTutorResult.explanation}
+            diagnosis={openTutorResult.diagnosis}
+            interaction={currentInteraction}
+            studentResponse={currentInteraction.lastStudentResponse}
+            fullExplanationText={exercise.explanation}
+            onRetry={handleRetryOpen}
+            onRevealSolution={handleRevealOpenSolution}
+          />
+          {openTutorResult.diagnosis.status !== 'CORRECT' && currentDialogue && (
+            <TutorDialogue
+              session={currentDialogue}
+              onSubmitAnswer={handleDialogueSubmit}
+              onReturnToExercise={handleReturnFromDialogue}
+            />
+          )}
+          {adaptiveRecommendation && adaptiveRecommendation.recommendedAction !== ADAPTIVE_ACTIONS.NO_RECOMMENDATION && (
+            <div
+              className="glass-card animate-fade-in"
+              style={{
+                padding: '14px 18px',
+                marginTop: '16px',
+                borderLeft: '4px solid #34D399',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '12px'
+              }}
+            >
+              <div style={{ flex: 1, minWidth: '220px' }}>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#34D399', fontWeight: 700, marginBottom: '4px' }}>
+                  Recomendación Adaptativa ({adaptiveRecommendation.recommendedAction})
+                </div>
+                <div style={{ fontSize: '0.88rem', color: '#D1D5DB', lineHeight: 1.5 }}>
+                  {adaptiveRecommendation.reason}
+                </div>
+              </div>
+              {recommendedExerciseIdx >= 0 && recommendedExerciseIdx !== currentExIndex && (
+                <button
+                  type="button"
+                  onClick={() => handleJumpToRecommended(recommendedExerciseIdx)}
+                  className="btn-secondary"
+                  style={{ padding: '8px 14px', fontSize: '0.82rem', borderColor: 'rgba(16, 185, 129, 0.45)', color: '#34D399' }}
+                >
+                  Practicar recomendado (Ej. {recommendedExerciseIdx + 1})
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {!isOpenMath && isSubmitted && (
         <div className="glass-panel animate-fade-in" style={{
           padding: '24px',
-          borderLeft: selectedOption === exercise.correctAnswer ? '4px solid #10B981' : '4px solid #F43F5E'
+          borderLeft: validationResult?.valid ? '4px solid #10B981' : '4px solid #F43F5E'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-            {selectedOption === exercise.correctAnswer ? (
+            {validationResult?.valid ? (
               <>
                 <CheckCircle size={22} color="#10B981" />
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#34D399' }}>¡Excelente! Respuesta Correcta</h3>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#34D399' }}>
+                  {validationResult?.title || '¡Excelente! Respuesta Correcta'}
+                </h3>
               </>
             ) : (
               <>
                 <XCircle size={22} color="#F43F5E" />
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#FB7185' }}>Respuesta Incorrecta</h3>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#FB7185' }}>
+                  {validationResult?.title || 'Respuesta Incorrecta'}
+                </h3>
               </>
             )}
           </div>

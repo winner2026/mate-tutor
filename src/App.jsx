@@ -10,6 +10,7 @@ import FastPatternsView from './components/FastPatternsView';
 import PrerequisitesView from './components/PrerequisitesView';
 import AdaptiveMasteryView from './components/AdaptiveMasteryView';
 import PostStudyTest from './components/PostStudyTest';
+import StudentEvolutionDashboard from './components/dashboard/StudentEvolutionDashboard';
 import { CURRICULUM } from './data/curriculum';
 import {
   fetchAuthStatus,
@@ -35,6 +36,8 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authConfigured, setAuthConfigured] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [requestedExerciseId, setRequestedExerciseId] = useState(null);
+  const [cameFromEvolution, setCameFromEvolution] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -112,6 +115,16 @@ export default function App() {
     setMode(targetMode);
   };
 
+  const handleCentralizedNavigate = (resolved) => {
+    if (!resolved?.target?.topic) return;
+    setSelectedTopic(resolved.target.topic);
+    setRequestedExerciseId(resolved.target.exerciseId || null);
+    setCameFromEvolution(true);
+    setView('learn');
+    setMode('practice');
+    setMobileSidebarOpen(false);
+  };
+
   return (
     <div className="app-shell">
       {/* Top Navbar */}
@@ -177,6 +190,13 @@ export default function App() {
               ) : (
                 <ExercisePractice
                   topic={selectedTopic}
+                  levelId={currentLevel?.id}
+                  requestedExerciseId={requestedExerciseId}
+                  onReturnToEvolution={cameFromEvolution ? () => {
+                    setCameFromEvolution(false);
+                    setRequestedExerciseId(null);
+                    setView('evolution');
+                  } : null}
                   onCompleteTopic={handleCompleteTopic}
                   onBackToTheory={() => setMode('theory')}
                 />
@@ -209,6 +229,13 @@ export default function App() {
               completedTopicsCount={completedTopics.length}
               totalTopicsCount={totalTopicsCount}
               onGoToLevel={handleFinishDiagnostic}
+            />
+          )}
+
+          {currentView === 'evolution' && (
+            <StudentEvolutionDashboard
+              completedTopics={completedTopics}
+              onNavigate={handleCentralizedNavigate}
             />
           )}
         </main>
