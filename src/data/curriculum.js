@@ -3069,8 +3069,171 @@ export const CURRICULUM = [
 ];
 
 export const DIAGNOSTIC_QUESTIONS = [
+  // 1. CONJUNTOS (etapa-1)
   {
-    "id": "diag-1",
+    "id": "diag-1a",
+    "area": "Conjuntos",
+    "sublevel": "A",
+    "question": "Dado $A = \\{2, 4, 6\\}$, ¿cuál de las siguientes afirmaciones es **VERDADERA**?",
+    "options": [
+      "$\\{2\\} \\in A$",
+      "$\\{2, 6\\} \\subset A$",
+      "$4 \\subset A$",
+      "$A \\subset \\{2, 4\\}$"
+    ],
+    "correctAnswer": 1,
+    "levelTarget": "etapa-1",
+    "explanation": "Un subconjunto se relaciona mediante inclusión ($\\subset$): $\\{2, 6\\} \\subset A$. Los elementos pertenecen ($4 \\in A$), no se incluyen."
+  },
+  {
+    "id": "diag-1b",
+    "area": "Conjuntos",
+    "sublevel": "B",
+    "question": "Dados los intervalos $I = [1, 5)$ y $J = (3, 7]$, determina $I \\cap J$:",
+    "options": [
+      "$[1, 7]$",
+      "$[3, 5]$",
+      "$(3, 5)$",
+      "$[3, 5)$"
+    ],
+    "correctAnswer": 2,
+    "levelTarget": "etapa-1",
+    "explanation": "La intersección toma los valores simultáneos: $x > 3$ (abierto en 3 por $J$) y $x < 5$ (abierto en 5 por $I$), resultando $(3, 5)$."
+  },
+
+  // 2. LÓGICA (etapa-2)
+  {
+    "id": "diag-2a",
+    "area": "Lógica",
+    "sublevel": "A",
+    "question": "¿Cuál es la negación lógica de: *«Todos los números primos son impares»*?",
+    "options": [
+      "Existe al menos un número primo que no es impar.",
+      "Ningún número primo es impar.",
+      "Todos los números primos son pares.",
+      "Si un número es impar, entonces es primo."
+    ],
+    "correctAnswer": 0,
+    "levelTarget": "etapa-2",
+    "explanation": "La negación de $\\forall x, P(x)$ es $\\exists x : \\neg P(x)$."
+  },
+  {
+    "id": "diag-2b",
+    "area": "Lógica",
+    "sublevel": "B",
+    "question": "¿Cuál proposición es lógicamente **equivalente** a *«Si $n^2$ es impar, entonces $n$ es impar»*?",
+    "options": [
+      "Si $n$ es impar, entonces $n^2$ es impar.",
+      "Si $n^2$ es par, entonces $n$ es par.",
+      "Si $n$ es impar, entonces $n^2$ es par.",
+      "Si $n$ no es impar (es par), entonces $n^2$ no es impar."
+    ],
+    "correctAnswer": 3,
+    "levelTarget": "etapa-2",
+    "explanation": "Una implicación $P \\implies Q$ equivale siempre a su contrarrecíproco $\\neg Q \\implies \\neg P$."
+  },
+
+  // 3. ÁLGEBRA (etapa-0 / etapa-3)
+  {
+    "id": "diag-3a",
+    "area": "Álgebra",
+    "sublevel": "A",
+    "question": "Factoriza completamente en $\\mathbb{R}$ la expresión $9x^2 - 16$:",
+    "options": [
+      "$(9x - 4)(9x + 4)$",
+      "$(3x - 4)^2$",
+      "$(3x - 4)(3x + 4)$",
+      "$(3x - 8)(3x + 2)$"
+    ],
+    "correctAnswer": 2,
+    "levelTarget": "etapa-0",
+    "explanation": "Es una diferencia de cuadrados con $a = 3x$ y $b = 4$: $(3x-4)(3x+4)$."
+  },
+  {
+    "id": "diag-3b",
+    "area": "Álgebra",
+    "sublevel": "B",
+    "question": "Determina el conjunto solución en $\\mathbb{R}$ de la ecuación $\\frac{x^2 - 9}{x - 3} = 6$:",
+    "options": [
+      "$\\{3\\}$",
+      "$\\emptyset$ (sin solución real)",
+      "$\\{-3, 3\\}$",
+      "$\\{6\\}$"
+    ],
+    "correctAnswer": 1,
+    "levelTarget": "etapa-3",
+    "explanation": "Al simplificar con $x \\neq 3$ queda $x + 3 = 6 \\implies x = 3$, pero $x = 3$ anula el denominador original y queda excluido del dominio."
+  },
+
+  // 4. COMBINATORIA (etapa-1)
+  {
+    "id": "diag-4a",
+    "area": "Combinatoria",
+    "sublevel": "A",
+    "question": "Si dispones de $4$ camisas distintas y $3$ pantalones distintos, ¿de cuántas formas puedes elegir un conjunto de camisa y pantalón?",
+    "options": [
+      "$7$",
+      "$64$",
+      "$24$",
+      "$12$"
+    ],
+    "correctAnswer": 3,
+    "levelTarget": "etapa-1",
+    "explanation": "Por el principio multiplicativo: $4 \\times 3 = 12$ combinaciones."
+  },
+  {
+    "id": "diag-4b",
+    "area": "Combinatoria",
+    "sublevel": "B",
+    "question": "¿Cuántos números de $3$ cifras **distintas** pueden formarse con los dígitos $\\{1, 2, 3, 4, 5\\}$ si la **primera cifra debe ser par**?",
+    "options": [
+      "$24$",
+      "$60$",
+      "$50$",
+      "$12$"
+    ],
+    "correctAnswer": 0,
+    "levelTarget": "etapa-1",
+    "explanation": "La 1.ª cifra tiene $2$ opciones pares ($2$ o $4$), la 2.ª tiene $4$ restantes y la 3.ª tiene $3$: $2 \\times 4 \\times 3 = 24$."
+  },
+
+  // 5. FUNCIONES (etapa-4)
+  {
+    "id": "diag-5a",
+    "area": "Funciones",
+    "sublevel": "A",
+    "question": "Si $f(x) = \\sqrt{x - 3}$, ¿cuál es su dominio real máximo?",
+    "options": [
+      "$(3, +\\infty)$",
+      "$\\mathbb{R} \\setminus \\{3\\}$",
+      "$[3, +\\infty)$",
+      "$[0, +\\infty)$"
+    ],
+    "correctAnswer": 2,
+    "levelTarget": "etapa-4",
+    "explanation": "El radicando debe ser no negativo: $x - 3 \\ge 0 \\iff x \\in [3, +\\infty)$."
+  },
+  {
+    "id": "diag-5b",
+    "area": "Funciones",
+    "sublevel": "B",
+    "question": "Dadas $f(x) = x^2 + 1$ y $g(x) = 2x - 5$, calcula $(f \\circ g)(2)$:",
+    "options": [
+      "$5$",
+      "$2$",
+      "$0$",
+      "$-1$"
+    ],
+    "correctAnswer": 1,
+    "levelTarget": "etapa-4",
+    "explanation": "Primero $g(2) = 2(2) - 5 = -1$, y luego $f(-1) = (-1)^2 + 1 = 2$."
+  },
+
+  // 6. CÁLCULO (etapa-0 / etapa-6)
+  {
+    "id": "diag-6a",
+    "area": "Cálculo",
+    "sublevel": "A",
     "question": "Simplifica la expresión con radicales: $$\\frac{\\sqrt{18} + \\sqrt{50}}{\\sqrt{8}}$$",
     "options": [
       "$4$",
@@ -3079,90 +3242,86 @@ export const DIAGNOSTIC_QUESTIONS = [
       "$\\frac{8}{2}$"
     ],
     "correctAnswer": 0,
-    "levelTarget": "etapa-0"
+    "levelTarget": "etapa-0",
+    "explanation": "$\\frac{3\\sqrt{2} + 5\\sqrt{2}}{2\\sqrt{2}} = \\frac{8\\sqrt{2}}{2\\sqrt{2}} = 4$."
   },
   {
-    "id": "diag-2",
-    "question": "Si $A = [1, 4]$ y $B = [-2, 3]$, ¿cuál es el área del producto cartesiano $A \\times B \\subset \\mathbb{R}^2$?",
+    "id": "diag-6b",
+    "area": "Cálculo",
+    "sublevel": "B",
+    "question": "Evalúa el límite: $$\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}$$",
     "options": [
-      "$15$",
-      "$12$",
-      "$20$",
-      "$9$"
+      "$0$",
+      "$2$",
+      "No existe",
+      "$4$"
     ],
-    "correctAnswer": 0,
-    "levelTarget": "etapa-1"
+    "correctAnswer": 3,
+    "levelTarget": "etapa-6",
+    "explanation": "Para $x \\neq 2$, $\\frac{(x-2)(x+2)}{x-2} = x + 2 \\xrightarrow[x\\to 2]{} 4$."
   },
+
+  // 7. TRIGONOMETRÍA Y GEOMETRÍA (etapa-5)
   {
-    "id": "diag-3",
-    "question": "¿Cuál es la contrarrecíproca equivalente a la implicación $P \\implies Q$?",
-    "options": [
-      "$\\neg Q \\implies \\neg P$",
-      "$Q \\implies P$",
-      "$\\neg P \\implies \\neg Q$",
-      "$P \\land \\neg Q$"
-    ],
-    "correctAnswer": 0,
-    "levelTarget": "etapa-2"
-  },
-  {
-    "id": "diag-4",
-    "question": "Resuelve la inecuación con valor absoluto: $|2x - 1| < 5$",
-    "options": [
-      "$(-2, 3)$",
-      "$(-\\infty, -2) \\cup (3, +\\infty)$",
-      "$[-2, 3]$",
-      "$(-3, 2)$"
-    ],
-    "correctAnswer": 0,
-    "levelTarget": "etapa-3"
-  },
-  {
-    "id": "diag-5",
-    "question": "Si $f(x) = \\sqrt{x - 3}$, ¿cuál es su dominio real máximo?",
-    "options": [
-      "$[3, +\\infty)$",
-      "$(3, +\\infty)$",
-      "$\\mathbb{R} \\setminus \\{3\\}$",
-      "$[0, +\\infty)$"
-    ],
-    "correctAnswer": 0,
-    "levelTarget": "etapa-4"
-  },
-  {
-    "id": "diag-6",
+    "id": "diag-7a",
+    "area": "Trigonometría y Geometría",
+    "sublevel": "A",
     "question": "¿Cuál es el valor exacto de $\\sin\\left(\\frac{\\pi}{3}\\right)$?",
     "options": [
-      "$\\frac{\\sqrt{3}}{2}$",
       "$\\frac{1}{2}$",
+      "$\\frac{\\sqrt{3}}{2}$",
       "$\\frac{\\sqrt{2}}{2}$",
       "$1$"
     ],
-    "correctAnswer": 0,
-    "levelTarget": "etapa-5"
+    "correctAnswer": 1,
+    "levelTarget": "etapa-5",
+    "explanation": "$\\frac{\\pi}{3}$ rad equivale a $60^\\circ$, cuyo seno exacto es $\\frac{\\sqrt{3}}{2}$."
   },
   {
-    "id": "diag-7",
-    "question": "Evalúa el límite indeterminado: $$\\lim_{x \\to 0} \\frac{1 - \\cos(x)}{x^2}$$",
+    "id": "diag-7b",
+    "area": "Trigonometría y Geometría",
+    "sublevel": "B",
+    "question": "Si $\\alpha \\in \\left(0, \\frac{\\pi}{2}\\right)$ y $\\cos(\\alpha) = \\frac{3}{5}$, ¿cuánto vale $\\sin(\\alpha)$?",
     "options": [
-      "$\\frac{1}{2}$",
-      "$0$",
-      "$1$",
-      "$\\infty$"
+      "$\\frac{2}{5}$",
+      "$\\frac{3}{4}$",
+      "$\\frac{4}{5}$",
+      "$-\\frac{4}{5}$"
+    ],
+    "correctAnswer": 2,
+    "levelTarget": "etapa-5",
+    "explanation": "Por $\\sin^2(\\alpha) + \\cos^2(\\alpha) = 1$: $\\sin^2(\\alpha) = 1 - \\frac{9}{25} = \\frac{16}{25}$, y como $\\alpha$ está en el primer cuadrante, $\\sin(\\alpha) = \\frac{4}{5}$."
+  },
+
+  // 8. APLICACIONES (etapa-9)
+  {
+    "id": "diag-8a",
+    "area": "Aplicaciones",
+    "sublevel": "A",
+    "question": "Un producto de precio $x$ recibe un descuento del $20\\%$. ¿Qué expresión representa su precio final?",
+    "options": [
+      "$0{,}8x$",
+      "$x - 0{,}2$",
+      "$0{,}2x$",
+      "$1{,}2x$"
     ],
     "correctAnswer": 0,
-    "levelTarget": "etapa-6"
+    "levelTarget": "etapa-9",
+    "explanation": "Descontar el $20\\%$ equivale a conservar el $80\\%$: $x - 0{,}2x = 0{,}8x$."
   },
   {
-    "id": "diag-8",
-    "question": "Calcula la derivada de $f(x) = \\sin(3x^2)$:",
+    "id": "diag-8b",
+    "area": "Aplicaciones",
+    "sublevel": "B",
+    "question": "A un artículo de $\\$1000$ se le aplica primero un descuento del $20\\%$ y luego otro descuento del $10\\%$ sobre el nuevo precio. ¿Cuánto cuesta al final?",
     "options": [
-      "$6x \\cos(3x^2)$",
-      "$\\cos(3x^2)$",
-      "$3\\cos(3x^2)$",
-      "$-6x \\cos(3x^2)$"
+      "$\\$700$",
+      "$\\$750$",
+      "$\\$680$",
+      "$\\$720$"
     ],
-    "correctAnswer": 0,
-    "levelTarget": "etapa-8"
+    "correctAnswer": 3,
+    "levelTarget": "etapa-9",
+    "explanation": "Tras el $20\\%$ queda $\\$800$; el $10\\%$ de $\\$800$ es $\\$80$, por lo que el precio final es $\\$720$ (no $\\$700$)."
   }
 ];

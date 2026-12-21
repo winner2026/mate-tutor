@@ -5,6 +5,7 @@ import MathView from './MathView';
 import FormattedText from './FormattedText';
 import { createAnalyticsCollector } from '../engines/evaluation/analytics/learningEventCollector';
 import { ASSESSMENT_MODES } from '../engines/evaluation/analytics/learningEventRegistry';
+import { evaluateDiagnosticPlacement } from '../engines/evaluation/diagnosticEvaluator';
 
 export default function DiagnosticTest({ onFinishDiagnostic }) {
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -28,8 +29,8 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
       try {
         createAnalyticsCollector().recordAssessment({
           mode: ASSESSMENT_MODES.PRETEST,
-          instrumentVersion: 'diagnostic-v1',
-          competenciesEvaluated: DIAGNOSTIC_QUESTIONS.map(d => d.levelTarget).filter(Boolean),
+          instrumentVersion: 'diagnostic-v2-16',
+          competenciesEvaluated: Array.from(new Set(DIAGNOSTIC_QUESTIONS.map(d => d.area || d.levelTarget).filter(Boolean))),
           score,
           maxScore: DIAGNOSTIC_QUESTIONS.length
         });
@@ -38,51 +39,7 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
     }
   };
 
-  const calculatePlacement = () => {
-    let score = 0;
-    const missedTargets = [];
-    DIAGNOSTIC_QUESTIONS.forEach((item, idx) => {
-      if (answers[idx] === item.correctAnswer) {
-        score++;
-      } else if (item.levelTarget) {
-        missedTargets.push(item.levelTarget);
-      }
-    });
-
-    const total = DIAGNOSTIC_QUESTIONS.length;
-    const ratio = total > 0 ? score / total : 0;
-
-    if (missedTargets.length === 0) {
-      return {
-        levelId: "etapa-10",
-        name: "Nivel 10: Integración FING",
-        desc: `¡Puntaje perfecto (${score}/${total})! Tienes base sólida en todos los bloques PI; pasa directo al entrenamiento final y simulacros.`
-      };
-    }
-
-    const firstWeakness = missedTargets[0];
-    const levelMap = {
-      "etapa-0": { name: "Nivel 0: Fundamentos Matemáticos", desc: "Detectamos fallas en operatoria algebraica o radicales. Refuerza la base antes de avanzar." },
-      "etapa-1": { name: "Nivel 1: Conjuntos, Conteo y Lenguaje", desc: "Conviene consolidar conjuntos, producto cartesiano y técnicas de conteo." },
-      "etapa-2": { name: "Nivel 2: Lógica y Razonamiento", desc: "Refuerza implicaciones, contrarrecíproco, cuantificadores e inducción." },
-      "etapa-3": { name: "Nivel 3: Álgebra, Inecuaciones y Geometría", desc: "Necesitas afianzar inecuaciones con valor absoluto, sistemas y circunferencia." },
-      "etapa-4": { name: "Nivel 4: Funciones", desc: "Refuerza dominio, composición, transformaciones gráficas e inversa." },
-      "etapa-5": { name: "Nivel 5: Trigonometría", desc: "Conviene repasar circunferencia trigonométrica, identidades y ecuaciones." },
-      "etapa-6": { name: "Nivel 6: Límites", desc: `Buena base previa (${score}/${total}). Tu punto de partida ideal es Límites e indeterminaciones.` },
-      "etapa-8": { name: "Nivel 8: Derivadas", desc: `Gran dominio general (${score}/${total}). Solo falta afinar derivación, recta tangente y optimización.` }
-    };
-
-    const chosen = levelMap[firstWeakness] || {
-      name: "Nivel 0: Fundamentos Matemáticos",
-      desc: `Obtuviste ${score}/${total}. Te recomendamos comenzar desde los fundamentos.`
-    };
-
-    return {
-      levelId: firstWeakness,
-      name: chosen.name,
-      desc: `${chosen.desc} (Resultado: ${score}/${total})`
-    };
-  };
+  const calculatePlacement = () => evaluateDiagnosticPlacement(DIAGNOSTIC_QUESTIONS, answers);
 
   if (isCompleted) {
     const result = calculatePlacement();
@@ -130,6 +87,33 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
             </p>
           </div>
 
+          {result.areaBreakdown && result.areaBreakdown.length > 0 && (
+            <div style={{ textAlign: 'left', marginBottom: '24px' }}>
+              <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: '#9CA3AF', fontWeight: 700, marginBottom: '10px' }}>
+                Desglose por Área (Nivel A: Fundamento · Nivel B: Aplicación)
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+                {result.areaBreakdown.map((item) => (
+                  <div
+                    key={item.area}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#F9FAFB' }}>{item.area}</span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 700, color: item.statusColor }}>{item.pct}%</span>
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: item.statusColor }}>{item.statusLabel}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <button
             onClick={() => onFinishDiagnostic(result.levelId)}
             className="btn-primary"
@@ -149,7 +133,7 @@ export default function DiagnosticTest({ onFinishDiagnostic }) {
           Prueba de Diagnóstico Inicial
         </h1>
         <p style={{ fontSize: '0.9rem', color: '#9CA3AF' }}>
-          Pregunta {currentIdx + 1} de {DIAGNOSTIC_QUESTIONS.length} — Determina tu nivel óptimo de inicio en la FING
+          Pregunta {currentIdx + 1} de {DIAGNOSTIC_QUESTIONS.length} ({q.area} · Nivel {q.sublevel}) — Determina tu punto de partida en Aprender
         </p>
       </div>
 
