@@ -1,8 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ADAPTIVE_PATTERNS, LEVEL_THRESHOLDS, DIFFICULTY_DIMENSIONS, getInitialUserState, processAnswer } from '../data/adaptiveEngine';
 import { Target, Zap, ShieldCheck, CheckCircle2, XCircle, ArrowRight, RotateCcw, AlertTriangle, HelpCircle, Award, Layers, Sparkles } from 'lucide-react';
 import MathView from './MathView';
 import FormattedText from './FormattedText';
+import { createPedagogicalMemoryManager } from '../engines/ai/memory/pedagogicalMemory';
+import { createRetentionManager } from '../engines/evaluation/retention/retentionRepository';
+import { createTransferManager } from '../engines/evaluation/transfer/transferRepository';
+import { createAnalyticsCollector } from '../engines/evaluation/analytics/learningEventCollector';
+import { recordPracticeEvaluation } from '../engines/evaluation/practiceEvolutionBridge';
+
+const PATTERN_TO_COMPETENCY = {
+  'patron-dif-cuadrados': { competencyId: 'pi-comp-alg-factorizacion', topicId: 'factorizacion-ruffini' },
+  'patron-valor-absoluto': { competencyId: 'pi-comp-alg-inecuaciones', topicId: 'inecuaciones-valor-absoluto' },
+  'patron-ruffini-factorizacion': { competencyId: 'pi-comp-alg-factorizacion', topicId: 'factorizacion-ruffini' },
+  'patron-conjuntos-periodicos': { competencyId: 'pi-comp-conj-periodicos', topicId: 'conjuntos-producto-cartesiano' },
+  'patron-conteo-restricciones': { competencyId: 'pi-comp-comb-multiplicativo', topicId: 'combinatoria-conteo' },
+  'patron-inecuaciones-racionales': { competencyId: 'pi-comp-alg-inecuaciones', topicId: 'inecuaciones-valor-absoluto' }
+};
 
 export default function AdaptiveMasteryView() {
   const [selectedPatternId, setSelectedPatternId] = useState(ADAPTIVE_PATTERNS[0].id);
@@ -19,6 +33,15 @@ export default function AdaptiveMasteryView() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedQuestion, setSubmittedQuestion] = useState(null);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
+
+  const memoryManagerRef = useRef(null);
+  if (!memoryManagerRef.current) memoryManagerRef.current = createPedagogicalMemoryManager();
+  const retentionManagerRef = useRef(null);
+  if (!retentionManagerRef.current) retentionManagerRef.current = createRetentionManager();
+  const transferManagerRef = useRef(null);
+  if (!transferManagerRef.current) transferManagerRef.current = createTransferManager();
+  const analyticsRef = useRef(null);
+  if (!analyticsRef.current) analyticsRef.current = createAnalyticsCollector();
 
   useEffect(() => {
     try {
@@ -79,6 +102,27 @@ export default function AdaptiveMasteryView() {
     }
 
     setUserState(updatedState);
+
+    const mapping = PATTERN_TO_COMPETENCY[selectedPatternId] || {};
+    const adaptiveTier =
+      currentQuestion.level >= 10 ? 4 : currentQuestion.level >= 5 ? 3 : currentQuestion.level >= 2 ? 2 : 1;
+    recordPracticeEvaluation({
+      memoryManager: memoryManagerRef.current,
+      retentionManager: retentionManagerRef.current,
+      transferManager: transferManagerRef.current,
+      analyticsCollector: analyticsRef.current,
+      exercise: {
+        id: currentQuestion.id,
+        competencyId: mapping.competencyId,
+        tier: adaptiveTier
+      },
+      topicId: mapping.topicId || selectedPatternId,
+      tier: adaptiveTier,
+      isOpenMath: false,
+      studentResponse: selectedOption,
+      validationResult: { valid: isCorrect },
+      assisted: false
+    });
   };
 
   const handleNextQuestion = () => {

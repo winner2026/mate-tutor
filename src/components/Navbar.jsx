@@ -27,30 +27,22 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
         </div>
       </div>
 
-      {/* Quick Nav / Modes */}
+      {/* Quick Nav / Linear Progression */}
       <div className="navbar-nav">
+        <button
+          onClick={() => setView('diagnostic')}
+          className={currentView === 'diagnostic' ? 'btn-primary' : 'btn-secondary'}
+          style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+        >
+          <CheckCircle2 size={16} color="#10B981" /> 1. Diagnóstico
+        </button>
+
         <button
           onClick={() => setView('learn')}
           className={currentView === 'learn' ? 'btn-primary' : 'btn-secondary'}
           style={{ padding: '8px 12px', fontSize: '0.82rem' }}
         >
-          <BookOpen size={16} /> Aprender
-        </button>
-
-        <button
-          onClick={() => setView('adaptive')}
-          className={currentView === 'adaptive' ? 'btn-primary' : 'btn-secondary'}
-          style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'adaptive' ? '#10B981' : 'rgba(16, 185, 129, 0.3)', color: currentView === 'adaptive' ? '#FFFFFF' : '#34D399' }}
-        >
-          <Target size={16} color="#34D399" /> 🎯 Dominio Adaptativo
-        </button>
-
-        <button
-          onClick={() => setView('prerequisites')}
-          className={currentView === 'prerequisites' ? 'btn-primary' : 'btn-secondary'}
-          style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'prerequisites' ? '#818CF8' : 'rgba(99, 102, 241, 0.3)', color: currentView === 'prerequisites' ? '#FFFFFF' : '#818CF8' }}
-        >
-          <BrainCircuit size={16} color="#818CF8" /> 🧠 Reflejos
+          <BookOpen size={16} /> 2. Aprender
         </button>
 
         <button
@@ -58,15 +50,23 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           className={currentView === 'patterns' ? 'btn-primary' : 'btn-secondary'}
           style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'patterns' ? '#F59E0B' : 'rgba(245, 158, 11, 0.3)', color: currentView === 'patterns' ? '#FFFFFF' : '#FBBF24' }}
         >
-          <Flame size={16} color="#F59E0B" /> ⚡ Patrones PI
+          <Flame size={16} color="#F59E0B" /> 3. ⚡ Patrones PI
         </button>
 
         <button
-          onClick={() => setView('diagnostic')}
-          className={currentView === 'diagnostic' ? 'btn-primary' : 'btn-secondary'}
-          style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+          onClick={() => setView('adaptive')}
+          className={currentView === 'adaptive' ? 'btn-primary' : 'btn-secondary'}
+          style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'adaptive' ? '#10B981' : 'rgba(16, 185, 129, 0.3)', color: currentView === 'adaptive' ? '#FFFFFF' : '#34D399' }}
         >
-          <CheckCircle2 size={16} color="#10B981" /> Diagnóstico
+          <Target size={16} color="#34D399" /> 4. 🎯 Dominio Adaptativo
+        </button>
+
+        <button
+          onClick={() => setView('prerequisites')}
+          className={currentView === 'prerequisites' ? 'btn-primary' : 'btn-secondary'}
+          style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'prerequisites' ? '#818CF8' : 'rgba(99, 102, 241, 0.3)', color: currentView === 'prerequisites' ? '#FFFFFF' : '#818CF8' }}
+        >
+          <BrainCircuit size={16} color="#818CF8" /> 5. 🧠 Reflejos
         </button>
 
         <button
@@ -74,7 +74,7 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           className={currentView === 'exam' ? 'btn-primary' : 'btn-secondary'}
           style={{ padding: '8px 12px', fontSize: '0.82rem' }}
         >
-          <FileText size={16} color="#F59E0B" /> Exámenes FING
+          <FileText size={16} color="#F59E0B" /> 6. Exámenes FING
         </button>
 
         <button
@@ -82,7 +82,7 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           className={currentView === 'post-study' ? 'btn-primary' : 'btn-secondary'}
           style={{ padding: '8px 12px', fontSize: '0.82rem', borderColor: currentView === 'post-study' ? '#10B981' : 'rgba(16, 185, 129, 0.35)', color: currentView === 'post-study' ? '#FFFFFF' : '#34D399' }}
         >
-          <GraduationCap size={16} color="#34D399" /> Prueba Final (25)
+          <GraduationCap size={16} color="#34D399" /> 7. Prueba Final (25)
         </button>
 
         <button
