@@ -2,15 +2,21 @@
 // Separa: Dominio del Patrón, Capacidad de Transferencia (Nivel 5) y Preparación FING (Nivel 6)
 import { EXTRA_ADAPTIVE_PATTERNS } from './adaptivePatternsExtra.js';
 import { validateAllAdaptivePatterns } from '../engines/adaptive/levelValidator.js';
+import { build12LevelPatternBank } from './adaptiveExerciseGenerator.js';
 
 export const LEVEL_THRESHOLDS = {
-  0: { name: "0. Diagnóstico", targetAccuracy: 1.0, requiredPass: 2, skipAllowed: true, targetCount: 2 },
-  1: { name: "1. Reconocimiento", targetAccuracy: 0.80, requiredPass: 3, label: "VER → RECONOCER", targetCount: 3 },
-  2: { name: "2. Ejecución Directa", targetAccuracy: 0.85, requiredPass: 4, label: "RECONOCER → EJECUTAR", targetCount: 4 },
-  3: { name: "3. Variaciones", targetAccuracy: 0.85, requiredPass: 4, label: "DESCOMPONER", targetCount: 4 },
-  4: { name: "4. Integración", targetAccuracy: 0.80, requiredPass: 3, label: "INTEGRAR", targetCount: 3 },
-  5: { name: "5. Transferencia", targetAccuracy: 0.80, requiredPass: 2, label: "DESCUBRIR", targetCount: 2 },
-  6: { name: "6. Estilo FING", targetAccuracy: 0.75, requiredPass: 2, label: "MAESTRÍA FING", targetCount: 2 }
+  0: { name: "0. Diagnóstico", targetAccuracy: 1.0, requiredPass: 2, skipAllowed: true, targetCount: 10 },
+  1: { name: "1. Reconocimiento Visual", targetAccuracy: 0.80, requiredPass: 8, label: "VER → RECONOCER", targetCount: 10 },
+  2: { name: "2. Identificación Parámetros", targetAccuracy: 0.80, requiredPass: 8, label: "IDENTIFICAR", targetCount: 10 },
+  3: { name: "3. Ejecución Guiada", targetAccuracy: 0.80, requiredPass: 8, label: "EJECUTAR PASO A PASO", targetCount: 10 },
+  4: { name: "4. Ejecución Directa", targetAccuracy: 0.85, requiredPass: 8, label: "EJECUTAR", targetCount: 10 },
+  5: { name: "5. Variaciones Coeficientes", targetAccuracy: 0.85, requiredPass: 8, label: "DESCOMPONER", targetCount: 10 },
+  6: { name: "6. Simplificación", targetAccuracy: 0.80, requiredPass: 8, label: "SIMPLIFICAR", targetCount: 10 },
+  7: { name: "7. Restricciones Dominio", targetAccuracy: 0.80, requiredPass: 8, label: "DOMINIO", targetCount: 10 },
+  8: { name: "8. Integración Multi-Paso", targetAccuracy: 0.80, requiredPass: 8, label: "INTEGRAR", targetCount: 10 },
+  9: { name: "9. Trampas y Contrastes", targetAccuracy: 0.80, requiredPass: 8, label: "EVITAR TRAMPAS", targetCount: 10 },
+  10: { name: "10. Transferencia", targetAccuracy: 0.80, requiredPass: 8, label: "DESCUBRIR", targetCount: 10 },
+  11: { name: "11. Estilo FING / PI", targetAccuracy: 0.75, requiredPass: 8, label: "MAESTRÍA FING", targetCount: 10 }
 };
 
 export const DIFFICULTY_DIMENSIONS = [
@@ -22,7 +28,7 @@ export const DIFFICULTY_DIMENSIONS = [
   { id: "D6", name: "Presión de Decisión", desc: "Sin tiempo → Con tiempo → Distractores FING" }
 ];
 
-export const ADAPTIVE_PATTERNS = [
+export const BASE_ADAPTIVE_PATTERNS = [
   {
     id: "patron-dif-cuadrados",
     title: "Diferencia de Cuadrados $a^2 - b^2$",
@@ -597,16 +603,22 @@ export const ADAPTIVE_PATTERNS = [
   ...EXTRA_ADAPTIVE_PATTERNS
 ];
 
+export const ADAPTIVE_PATTERNS = BASE_ADAPTIVE_PATTERNS.map(pat => ({
+  ...pat,
+  targetBankSize: 120,
+  bank: build12LevelPatternBank(pat.id)
+}));
+
 export function getInitialUserState() {
   const emptyProg = () => ({
     currentLevel: 0,
     diagnosticPassed: false,
-    levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+    levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [] },
     unlockedLevel: 0,
     history: [],
-    patternMastery: 0,       // 🟢 Dominio del Patrón (Niveles 1-3)
-    transferMastery: 0,      // 🔵 Capacidad de Transferencia (Nivel 5)
-    fingPreparedness: 0,     // ⭐ Preparación Examen FING (Nivel 6)
+    patternMastery: 0,       // 🟢 Dominio del Patrón (Niveles 1-5)
+    transferMastery: 0,      // 🔵 Capacidad de Transferencia (Nivel 10)
+    fingPreparedness: 0,     // ⭐ Preparación Examen FING (Nivel 11)
     certifiedMastery: false, // 🏆 Certificación de Maestría Demostrada
     totalCorrect: 0
   });
@@ -630,7 +642,7 @@ export function processAnswer(userState, patternId, questionObj, isCorrect) {
     newState.patternProgress[patternId] = {
       currentLevel: 0,
       diagnosticPassed: false,
-      levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+      levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [] },
       unlockedLevel: 0,
       history: [],
       patternMastery: 0,
@@ -683,42 +695,42 @@ export function processAnswer(userState, patternId, questionObj, isCorrect) {
       }
     }
   } else {
-    // Check level progression for Levels 1 to 6 using latest outcome per unique questionId
+    // Check level progression for Levels 1 to 11 using latest outcome per unique questionId
     const { total: uniqueTotal, correct: uniqueCorrect } = getLevelUniqueOutcomes(lvl);
     const accuracy = uniqueTotal > 0 ? uniqueCorrect / uniqueTotal : 0;
     const thresh = LEVEL_THRESHOLDS[lvl];
 
-    if (uniqueTotal >= thresh.requiredPass && accuracy >= thresh.targetAccuracy) {
-      if (prog.unlockedLevel <= lvl && lvl < 6) {
+    if (thresh && uniqueTotal >= thresh.requiredPass && accuracy >= thresh.targetAccuracy) {
+      if (prog.unlockedLevel <= lvl && lvl < 11) {
         prog.unlockedLevel = lvl + 1;
         prog.currentLevel = lvl + 1;
       }
     }
   }
 
-  // 1. PATTERN MASTERY (🟢 Dominio del Patrón - Niveles 1 a 3, preguntas únicas)
-  const lvl123Correct = [1, 2, 3].reduce((acc, l) => acc + getLevelUniqueOutcomes(l).correct, 0);
-  prog.patternMastery = Math.min(100, Math.round((lvl123Correct / 8) * 100));
+  // 1. PATTERN MASTERY (🟢 Dominio del Patrón - Niveles 1 a 5, preguntas únicas)
+  const lvl1to5Correct = [1, 2, 3, 4, 5].reduce((acc, l) => acc + getLevelUniqueOutcomes(l).correct, 0);
+  prog.patternMastery = Math.min(100, Math.round((lvl1to5Correct / 40) * 100));
 
-  // 2. TRANSFER MASTERY (🔵 Capacidad de Transferencia - Nivel 5, preguntas únicas)
-  const lvl5Unique = getLevelUniqueOutcomes(5);
-  const lvl5Correct = lvl5Unique.correct;
-  prog.transferMastery = lvl5Unique.total > 0 ? Math.round((lvl5Correct / lvl5Unique.total) * 100) : 0;
+  // 2. TRANSFER MASTERY (🔵 Capacidad de Transferencia - Nivel 10, preguntas únicas)
+  const lvl10Unique = getLevelUniqueOutcomes(10);
+  const lvl10Correct = lvl10Unique.correct;
+  prog.transferMastery = lvl10Unique.total > 0 ? Math.round((lvl10Correct / lvl10Unique.total) * 100) : 0;
 
-  // 3. FING PREPAREDNESS (⭐ Preparación FING - Nivel 6, preguntas únicas)
-  const lvl6Unique = getLevelUniqueOutcomes(6);
-  const lvl6Correct = lvl6Unique.correct;
-  prog.fingPreparedness = lvl6Unique.total > 0 ? Math.round((lvl6Correct / lvl6Unique.total) * 100) : 0;
+  // 3. FING PREPAREDNESS (⭐ Preparación FING - Nivel 11, preguntas únicas)
+  const lvl11Unique = getLevelUniqueOutcomes(11);
+  const lvl11Correct = lvl11Unique.correct;
+  prog.fingPreparedness = lvl11Unique.total > 0 ? Math.round((lvl11Correct / lvl11Unique.total) * 100) : 0;
 
   // 4. RIGOROUS CERTIFICATION OF DEMONSTRATED MASTERY (100% CERTIFIED)
-  const distinctLevelsMastered = [1, 2, 3, 4, 5, 6].filter(l => {
+  const distinctLevelsMastered = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(l => {
     const u = getLevelUniqueOutcomes(l);
     return u.total > 0 && (u.correct / u.total) >= 0.75;
   }).length;
 
-  const hasTransferOrFingSuccess = (lvl5Correct >= 1) || (lvl6Correct >= 1);
+  const hasTransferOrFingSuccess = (lvl10Correct >= 1) || (lvl11Correct >= 1);
 
-  if (prog.unlockedLevel >= 5 && prog.totalCorrect >= 10 && distinctLevelsMastered >= 3 && hasTransferOrFingSuccess) {
+  if (prog.unlockedLevel >= 10 && prog.totalCorrect >= 20 && distinctLevelsMastered >= 5 && hasTransferOrFingSuccess) {
     prog.certifiedMastery = true;
   } else {
     prog.certifiedMastery = false;

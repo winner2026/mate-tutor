@@ -30,7 +30,7 @@ export default function AdaptiveMasteryView() {
   const patternProg = userState.patternProgress[selectedPatternId] || {
     currentLevel: 0,
     diagnosticPassed: false,
-    levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+    levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [] },
     unlockedLevel: 0,
     history: [],
     masteryPercent: 0
@@ -93,7 +93,7 @@ export default function AdaptiveMasteryView() {
     newState.patternProgress[selectedPatternId] = {
       currentLevel: 0,
       diagnosticPassed: false,
-      levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+      levelScores: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [] },
       unlockedLevel: 0,
       history: [],
       masteryPercent: 0
@@ -113,10 +113,10 @@ export default function AdaptiveMasteryView() {
           <Target size={18} color="#818CF8" /> Motor de Aprendizaje Adaptativo por Dominio
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#F9FAFB', marginBottom: '10px', letterSpacing: '-0.02em' }}>
-          Entrenamiento Adaptativo (Estándar 20 Ejercicios por Patrón)
+          Entrenamiento Adaptativo (12 Niveles × 10 Ejercicios por Patrón)
         </h1>
         <p style={{ fontSize: '1rem', color: '#9CA3AF', maxWidth: '880px', lineHeight: 1.6 }}>
-          Cada patrón dispone de <strong>20 ejercicios candidatos</strong> (2 Diag + 3 Rec + 4 Ejec + 4 Var + 3 Integ + 2 Trans + 2 FING). No necesitas resolver los 20: con demostrar dominio en <strong>8 a 12 ejercicios</strong> el sistema te otorga el 100% de Maestría FING.
+          Cada patrón dispone de <strong>120 ejercicios secuenciados</strong> (12 niveles del 0 al 11, con 10 ejercicios en aumento gradual por nivel).
         </p>
       </div>
 
@@ -202,9 +202,9 @@ export default function AdaptiveMasteryView() {
           </div>
         </div>
 
-        {/* 6-Level Stepper Progress Bar */}
-        <div style={{ marginTop: '20px', display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
-          {[0, 1, 2, 3, 4, 5, 6].map(lvl => {
+        {/* 12-Level Stepper Progress Bar */}
+        <div style={{ marginTop: '20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))', gap: '8px' }}>
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(lvl => {
             const isUnlocked = patternProg.unlockedLevel >= lvl;
             const isCurrent = currentLevel === lvl;
             const thresh = LEVEL_THRESHOLDS[lvl];
