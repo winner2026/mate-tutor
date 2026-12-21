@@ -39,9 +39,20 @@ export default function AdaptiveMasteryView() {
   const currentLevel = patternProg.currentLevel;
   const availableQuestions = activePattern.bank.filter(q => q.level === currentLevel);
 
-  // Find unanswered or pick next question in level bank
-  const answeredIds = patternProg.history.map(h => h.questionId);
-  const nextQuestion = availableQuestions.find(q => !answeredIds.includes(q.id)) || availableQuestions[0] || activePattern.bank[0];
+  // Find unanswered, else retry missed question in level, else rotate
+  const latestOutcomeByQ = new Map();
+  for (const h of patternProg.history) {
+    if (h.level === currentLevel && h.questionId) {
+      latestOutcomeByQ.set(h.questionId, Boolean(h.correct));
+    }
+  }
+  const answeredIds = Array.from(latestOutcomeByQ.keys());
+  const levelAttemptsCount = (patternProg.levelScores?.[currentLevel] || []).length;
+  const nextQuestion =
+    availableQuestions.find(q => !answeredIds.includes(q.id)) ||
+    availableQuestions.find(q => latestOutcomeByQ.get(q.id) === false) ||
+    availableQuestions[levelAttemptsCount % Math.max(1, availableQuestions.length)] ||
+    activePattern.bank[0];
   const currentQuestion = isSubmitted && submittedQuestion ? submittedQuestion : nextQuestion;
   const displayLevel = isSubmitted && submittedQuestion ? submittedQuestion.level : currentLevel;
 

@@ -652,6 +652,21 @@ export function processAnswer(userState, patternId, questionObj, isCorrect) {
 
   prog.history.push({ questionId: questionObj.id, level: lvl, correct: isCorrect, time: new Date().toISOString() });
 
+  const getLevelUniqueOutcomes = (levelNum) => {
+    const map = new Map();
+    for (const h of prog.history) {
+      if (h.level === levelNum && h.questionId) {
+        map.set(h.questionId, Boolean(h.correct));
+      }
+    }
+    const total = map.size;
+    let correct = 0;
+    for (const ok of map.values()) {
+      if (ok) correct += 1;
+    }
+    return { total, correct };
+  };
+
   // LEVEL 0 DIAGNOSTIC BRANCHING
   if (lvl === 0) {
     const diagScores = prog.levelScores[0];
@@ -668,13 +683,12 @@ export function processAnswer(userState, patternId, questionObj, isCorrect) {
       }
     }
   } else {
-    // Check level progression for Levels 1 to 6
-    const scores = prog.levelScores[lvl];
-    const correctCount = scores.filter(s => s === 1).length;
-    const accuracy = correctCount / scores.length;
+    // Check level progression for Levels 1 to 6 using latest outcome per unique questionId
+    const { total: uniqueTotal, correct: uniqueCorrect } = getLevelUniqueOutcomes(lvl);
+    const accuracy = uniqueTotal > 0 ? uniqueCorrect / uniqueTotal : 0;
     const thresh = LEVEL_THRESHOLDS[lvl];
 
-    if (scores.length >= thresh.requiredPass && accuracy >= thresh.targetAccuracy) {
+    if (uniqueTotal >= thresh.requiredPass && accuracy >= thresh.targetAccuracy) {
       if (prog.unlockedLevel <= lvl && lvl < 6) {
         prog.unlockedLevel = lvl + 1;
         prog.currentLevel = lvl + 1;
@@ -682,32 +696,24 @@ export function processAnswer(userState, patternId, questionObj, isCorrect) {
     }
   }
 
-  // 1. PATTERN MASTERY (🟢 Dominio del Patrón - Niveles 1 a 3)
-  const lvl123Correct = [1, 2, 3].reduce((acc, l) => {
-    const scores = prog.levelScores[l] || [];
-    return acc + scores.filter(s => s === 1).length;
-  }, 0);
+  // 1. PATTERN MASTERY (🟢 Dominio del Patrón - Niveles 1 a 3, preguntas únicas)
+  const lvl123Correct = [1, 2, 3].reduce((acc, l) => acc + getLevelUniqueOutcomes(l).correct, 0);
   prog.patternMastery = Math.min(100, Math.round((lvl123Correct / 8) * 100));
 
-  // 2. TRANSFER MASTERY (🔵 Capacidad de Transferencia - Nivel 5)
-  const lvl5Scores = prog.levelScores[5] || [];
-  const lvl5Correct = lvl5Scores.filter(s => s === 1).length;
-  prog.transferMastery = lvl5Scores.length > 0 ? Math.round((lvl5Correct / lvl5Scores.length) * 100) : 0;
+  // 2. TRANSFER MASTERY (🔵 Capacidad de Transferencia - Nivel 5, preguntas únicas)
+  const lvl5Unique = getLevelUniqueOutcomes(5);
+  const lvl5Correct = lvl5Unique.correct;
+  prog.transferMastery = lvl5Unique.total > 0 ? Math.round((lvl5Correct / lvl5Unique.total) * 100) : 0;
 
-  // 3. FING PREPAREDNESS (⭐ Preparación FING - Nivel 6)
-  const lvl6Scores = prog.levelScores[6] || [];
-  const lvl6Correct = lvl6Scores.filter(s => s === 1).length;
-  prog.fingPreparedness = lvl6Scores.length > 0 ? Math.round((lvl6Correct / lvl6Scores.length) * 100) : 0;
+  // 3. FING PREPAREDNESS (⭐ Preparación FING - Nivel 6, preguntas únicas)
+  const lvl6Unique = getLevelUniqueOutcomes(6);
+  const lvl6Correct = lvl6Unique.correct;
+  prog.fingPreparedness = lvl6Unique.total > 0 ? Math.round((lvl6Correct / lvl6Unique.total) * 100) : 0;
 
   // 4. RIGOROUS CERTIFICATION OF DEMONSTRATED MASTERY (100% CERTIFIED)
-  // Criteria:
-  // - Unlocked Level >= 5
-  // - Total Correct >= 10
-  // - At least 1 correct answer in Transfer (Level 5) or FING (Level 6)
-  // - Demonstrated mastery across at least 3 distinct levels
   const distinctLevelsMastered = [1, 2, 3, 4, 5, 6].filter(l => {
-    const s = prog.levelScores[l] || [];
-    return s.length > 0 && (s.filter(x => x === 1).length / s.length) >= 0.75;
+    const u = getLevelUniqueOutcomes(l);
+    return u.total > 0 && (u.correct / u.total) >= 0.75;
   }).length;
 
   const hasTransferOrFingSuccess = (lvl5Correct >= 1) || (lvl6Correct >= 1);
