@@ -5,7 +5,7 @@ import { validateAllAdaptivePatterns } from '../engines/adaptive/levelValidator.
 import { build12LevelPatternBank } from './adaptiveExerciseGenerator.js';
 
 export const LEVEL_THRESHOLDS = {
-  0: { name: "0. Diagnóstico", targetAccuracy: 1.0, requiredPass: 2, skipAllowed: true, targetCount: 10 },
+  0: { name: "0. Diagnóstico del patrón", targetAccuracy: 1.0, requiredPass: 2, skipAllowed: true, targetCount: 10 },
   1: { name: "1. Reconocimiento Visual", targetAccuracy: 0.80, requiredPass: 8, label: "VER → RECONOCER", targetCount: 10 },
   2: { name: "2. Identificación Parámetros", targetAccuracy: 0.80, requiredPass: 8, label: "IDENTIFICAR", targetCount: 10 },
   3: { name: "3. Ejecución Guiada", targetAccuracy: 0.80, requiredPass: 8, label: "EJECUTAR PASO A PASO", targetCount: 10 },

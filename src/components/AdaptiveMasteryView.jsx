@@ -18,8 +18,13 @@ const PATTERN_TO_COMPETENCY = {
   'patron-inecuaciones-racionales': { competencyId: 'pi-comp-alg-inecuaciones', topicId: 'inecuaciones-valor-absoluto' }
 };
 
-export default function AdaptiveMasteryView() {
-  const [selectedPatternId, setSelectedPatternId] = useState(ADAPTIVE_PATTERNS[0].id);
+export default function AdaptiveMasteryView({ requestedPatternId = null }) {
+  const [selectedPatternId, setSelectedPatternId] = useState(() => {
+    if (requestedPatternId && ADAPTIVE_PATTERNS.some(p => p.id === requestedPatternId)) {
+      return requestedPatternId;
+    }
+    return ADAPTIVE_PATTERNS[0].id;
+  });
   const [userState, setUserState] = useState(() => {
     try {
       const saved = localStorage.getItem('fing_adaptive_user_state');
@@ -42,6 +47,16 @@ export default function AdaptiveMasteryView() {
   if (!transferManagerRef.current) transferManagerRef.current = createTransferManager();
   const analyticsRef = useRef(null);
   if (!analyticsRef.current) analyticsRef.current = createAnalyticsCollector();
+
+  useEffect(() => {
+    if (requestedPatternId && ADAPTIVE_PATTERNS.some(p => p.id === requestedPatternId)) {
+      setSelectedPatternId(requestedPatternId);
+      setSelectedOption(null);
+      setIsSubmitted(false);
+      setSubmittedQuestion(null);
+      setFeedbackMsg(null);
+    }
+  }, [requestedPatternId]);
 
   useEffect(() => {
     try {

@@ -34,7 +34,7 @@ export default function Navbar({ progressPercent, streak, currentView, setView, 
           className={currentView === 'diagnostic' ? 'btn-primary' : 'btn-secondary'}
           style={{ padding: '8px 12px', fontSize: '0.82rem' }}
         >
-          <CheckCircle2 size={16} color="#10B981" /> 1. Diagnóstico
+          <CheckCircle2 size={16} color="#10B981" /> 1. Diagnóstico inicial
         </button>
 
         <button

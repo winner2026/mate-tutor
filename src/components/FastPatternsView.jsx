@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { FAST_PATTERNS } from '../data/patterns';
-import { Zap, Sparkles, CheckCircle2, ArrowRight, ShieldCheck, HelpCircle, Lightbulb } from 'lucide-react';
+import { Zap, Sparkles, CheckCircle2, ArrowRight, ShieldCheck, HelpCircle, Lightbulb, Target } from 'lucide-react';
 import MathView from './MathView';
 import FormattedText from './FormattedText';
+import { resolveAdaptivePatternId } from '../navigation/patternNavigation';
 
-export default function FastPatternsView() {
+export default function FastPatternsView({ onPracticePattern = null }) {
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [activePatternId, setActivePatternId] = useState(FAST_PATTERNS[0].id);
 
@@ -157,6 +158,26 @@ export default function FastPatternsView() {
               <CheckCircle2 size={20} color="#10B981" /> Respuesta Directa: <FormattedText text={activePattern.fastAnswer?.includes('$') ? activePattern.fastAnswer : `$${activePattern.fastAnswer}$`} />
             </div>
           </div>
+
+          {onPracticePattern && resolveAdaptivePatternId(activePattern.id) && (
+            <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => onPracticePattern(resolveAdaptivePatternId(activePattern.id))}
+                className="btn-primary"
+                style={{
+                  padding: '12px 22px',
+                  fontSize: '0.95rem',
+                  background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                <Target size={18} /> Practicar este patrón <ArrowRight size={18} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

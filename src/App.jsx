@@ -22,6 +22,7 @@ import { downloadRealProgressPdf } from './lib/progressReportPdf';
 
 export default function App() {
   const [currentView, setView] = useState('learn'); // 'learn' | 'patterns' | 'diagnostic' | 'exam'
+  const [requestedAdaptivePatternId, setRequestedAdaptivePatternId] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState(CURRICULUM[0].topics[0]);
   const [mode, setMode] = useState('theory'); // 'theory' | 'practice'
   const [completedTopics, setCompletedTopics] = useState(() => {
@@ -205,11 +206,16 @@ export default function App() {
           )}
 
           {currentView === 'adaptive' && (
-            <AdaptiveMasteryView />
+            <AdaptiveMasteryView requestedPatternId={requestedAdaptivePatternId} />
           )}
 
           {currentView === 'patterns' && (
-            <FastPatternsView />
+            <FastPatternsView
+              onPracticePattern={(adaptivePatternId) => {
+                setRequestedAdaptivePatternId(adaptivePatternId);
+                setView('adaptive');
+              }}
+            />
           )}
 
           {currentView === 'prerequisites' && (
