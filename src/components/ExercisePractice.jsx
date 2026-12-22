@@ -132,7 +132,8 @@ export default function ExercisePractice({
     setSelectedOption(idx);
   };
 
-  const isOpenMath = Boolean(exercise?.mathValidation);
+  // Todos los ejercicios de la app se presentan como múltiple opción con 4 opciones
+  const isOpenMath = false;
   const currentInteraction = getExerciseInteraction(practiceSession, exercise?.id);
   const currentDialogue = isOpenMath ? getExerciseDialogue(dialogueStore, exercise?.id) : null;
   const adaptiveRecommendation = isOpenMath

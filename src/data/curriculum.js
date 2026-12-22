@@ -3071,9 +3071,11 @@ export const CURRICULUM = [
 export const DIAGNOSTIC_QUESTIONS = [
   // 1. CONJUNTOS (etapa-1)
   {
-    "id": "diag-1a",
+    "id": "diag-1f",
     "area": "Conjuntos",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Relación de pertenencia e inclusión",
     "question": "Dado $A = \\{2, 4, 6\\}$, ¿cuál de las siguientes afirmaciones es **VERDADERA**?",
     "options": [
       "$\\{2\\} \\in A$",
@@ -3086,9 +3088,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "Un subconjunto se relaciona mediante inclusión ($\\subset$): $\\{2, 6\\} \\subset A$. Los elementos pertenecen ($4 \\in A$), no se incluyen."
   },
   {
-    "id": "diag-1b",
+    "id": "diag-1e",
     "area": "Conjuntos",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Operaciones con intervalos reales",
     "question": "Dados los intervalos $I = [1, 5)$ y $J = (3, 7]$, determina $I \\cap J$:",
     "options": [
       "$[1, 7]$",
@@ -3100,12 +3104,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-1",
     "explanation": "La intersección toma los valores simultáneos: $x > 3$ (abierto en 3 por $J$) y $x < 5$ (abierto en 5 por $I$), resultando $(3, 5)$."
   },
+  {
+    "id": "diag-1a",
+    "area": "Conjuntos",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Cardinalidad y principio de inclusión-exclusión",
+    "question": "En una encuesta a $30$ estudiantes de primer año, $18$ cursan Cálculo, $15$ cursan Álgebra Lineal y $7$ cursan ambas. ¿Cuántos estudiantes **no** cursan ninguna de las dos materias?",
+    "options": [
+      "$3$",
+      "$11$",
+      "$7$",
+      "$4$"
+    ],
+    "correctAnswer": 3,
+    "levelTarget": "etapa-1",
+    "explanation": "Quienes cursan al menos una son $|C \\cup A| = 18 + 15 - 7 = 26$. Por lo tanto, $30 - 26 = 4$ no cursan ninguna."
+  },
 
   // 2. LÓGICA (etapa-2)
   {
-    "id": "diag-2a",
+    "id": "diag-2f",
     "area": "Lógica",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Negación de cuantificadores",
     "question": "¿Cuál es la negación lógica de: *«Todos los números primos son impares»*?",
     "options": [
       "Existe al menos un número primo que no es impar.",
@@ -3118,9 +3141,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "La negación de $\\forall x, P(x)$ es $\\exists x : \\neg P(x)$."
   },
   {
-    "id": "diag-2b",
+    "id": "diag-2e",
     "area": "Lógica",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Implicación y contrarrecíproco",
     "question": "¿Cuál proposición es lógicamente **equivalente** a *«Si $n^2$ es impar, entonces $n$ es impar»*?",
     "options": [
       "Si $n$ es impar, entonces $n^2$ es impar.",
@@ -3132,12 +3157,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-2",
     "explanation": "Una implicación $P \\implies Q$ equivale siempre a su contrarrecíproco $\\neg Q \\implies \\neg P$."
   },
+  {
+    "id": "diag-2a",
+    "area": "Lógica",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Inferencia deductiva (modus tollens)",
+    "question": "Se sabe que la afirmación *«Si el sistema es estable, entonces la respuesta es acotada»* es **verdadera**, y se observa que la respuesta **no es acotada**. ¿Qué se puede concluir con certeza?",
+    "options": [
+      "El sistema es estable.",
+      "El sistema no es estable.",
+      "Si la respuesta es acotada, el sistema es estable.",
+      "Falta información para decidir."
+    ],
+    "correctAnswer": 1,
+    "levelTarget": "etapa-2",
+    "explanation": "Por modus tollens (contrarrecíproco): si $P \\implies Q$ es verdadera y $\\neg Q$ ocurre, necesariamente se cumple $\\neg P$."
+  },
 
   // 3. ÁLGEBRA (etapa-0 / etapa-3)
   {
-    "id": "diag-3a",
+    "id": "diag-3f",
     "area": "Álgebra",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Factorización de expresiones algebraicas",
     "question": "Factoriza completamente en $\\mathbb{R}$ la expresión $9x^2 - 16$:",
     "options": [
       "$(9x - 4)(9x + 4)$",
@@ -3150,9 +3194,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "Es una diferencia de cuadrados con $a = 3x$ y $b = 4$: $(3x-4)(3x+4)$."
   },
   {
-    "id": "diag-3b",
+    "id": "diag-3e",
     "area": "Álgebra",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Ecuaciones con restricciones de dominio",
     "question": "Determina el conjunto solución en $\\mathbb{R}$ de la ecuación $\\frac{x^2 - 9}{x - 3} = 6$:",
     "options": [
       "$\\{3\\}$",
@@ -3164,12 +3210,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-3",
     "explanation": "Al simplificar con $x \\neq 3$ queda $x + 3 = 6 \\implies x = 3$, pero $x = 3$ anula el denominador original y queda excluido del dominio."
   },
+  {
+    "id": "diag-3a",
+    "area": "Álgebra",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Inecuaciones con valor absoluto",
+    "question": "¿Para qué valores reales de $x$ se cumple la inecuación $|2x - 4| \\le 6$?",
+    "options": [
+      "$[-1, 5]$",
+      "$(-1, 5)$",
+      "$(-\\infty, -1] \\cup [5, +\\infty)$",
+      "$[1, 5]$"
+    ],
+    "correctAnswer": 0,
+    "levelTarget": "etapa-3",
+    "explanation": "Equivale a $-6 \\le 2x - 4 \\le 6 \\implies -2 \\le 2x \\le 10 \\implies -1 \\le x \\le 5$, es decir, $x \\in [-1, 5]$."
+  },
 
   // 4. COMBINATORIA (etapa-1)
   {
-    "id": "diag-4a",
+    "id": "diag-4f",
     "area": "Combinatoria",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Principio multiplicativo",
     "question": "Si dispones de $4$ camisas distintas y $3$ pantalones distintos, ¿de cuántas formas puedes elegir un conjunto de camisa y pantalón?",
     "options": [
       "$7$",
@@ -3182,9 +3247,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "Por el principio multiplicativo: $4 \\times 3 = 12$ combinaciones."
   },
   {
-    "id": "diag-4b",
+    "id": "diag-4e",
     "area": "Combinatoria",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Permutaciones con restricciones",
     "question": "¿Cuántos números de $3$ cifras **distintas** pueden formarse con los dígitos $\\{1, 2, 3, 4, 5\\}$ si la **primera cifra debe ser par**?",
     "options": [
       "$24$",
@@ -3196,12 +3263,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-1",
     "explanation": "La 1.ª cifra tiene $2$ opciones pares ($2$ o $4$), la 2.ª tiene $4$ restantes y la 3.ª tiene $3$: $2 \\times 4 \\times 3 = 24$."
   },
+  {
+    "id": "diag-4a",
+    "area": "Combinatoria",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Combinaciones sin repetición",
+    "question": "Un equipo de laboratorio debe elegir $2$ representantes entre $6$ estudiantes (sin importar el orden). ¿De cuántas maneras distintas puede formarse la dupla?",
+    "options": [
+      "$12$",
+      "$30$",
+      "$15$",
+      "$36$"
+    ],
+    "correctAnswer": 2,
+    "levelTarget": "etapa-1",
+    "explanation": "Como el orden no importa, se calcula $\\binom{6}{2} = \\frac{6 \\times 5}{2} = 15$."
+  },
 
   // 5. FUNCIONES (etapa-4)
   {
-    "id": "diag-5a",
+    "id": "diag-5f",
     "area": "Funciones",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Dominio real de funciones",
     "question": "Si $f(x) = \\sqrt{x - 3}$, ¿cuál es su dominio real máximo?",
     "options": [
       "$(3, +\\infty)$",
@@ -3214,9 +3300,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "El radicando debe ser no negativo: $x - 3 \\ge 0 \\iff x \\in [3, +\\infty)$."
   },
   {
-    "id": "diag-5b",
+    "id": "diag-5e",
     "area": "Funciones",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Composición de funciones",
     "question": "Dadas $f(x) = x^2 + 1$ y $g(x) = 2x - 5$, calcula $(f \\circ g)(2)$:",
     "options": [
       "$5$",
@@ -3228,12 +3316,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-4",
     "explanation": "Primero $g(2) = 2(2) - 5 = -1$, y luego $f(-1) = (-1)^2 + 1 = 2$."
   },
-
-  // 6. CÁLCULO (etapa-0 / etapa-6)
   {
-    "id": "diag-6a",
-    "area": "Cálculo",
+    "id": "diag-5a",
+    "area": "Funciones",
+    "dimension": "aplicacion",
     "sublevel": "A",
+    "topic": "Función inversa y lectura gráfica",
+    "question": "Una función $f$ tiene inversa $f^{-1}$. Si el punto $(2, 5)$ pertenece a la gráfica de $f$ y $f(x) = 3x - 1$, ¿cuál es el valor de $f^{-1}(5)$?",
+    "options": [
+      "$5$",
+      "$\\frac{1}{5}$",
+      "$14$",
+      "$2$"
+    ],
+    "correctAnswer": 3,
+    "levelTarget": "etapa-4",
+    "explanation": "Por definición de función inversa, $f(2) = 5 \\iff f^{-1}(5) = 2$."
+  },
+
+  // 6. CÁLCULO (etapa-0 / etapa-6 / etapa-8)
+  {
+    "id": "diag-6f",
+    "area": "Cálculo",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Operatoria con radicales",
     "question": "Simplifica la expresión con radicales: $$\\frac{\\sqrt{18} + \\sqrt{50}}{\\sqrt{8}}$$",
     "options": [
       "$4$",
@@ -3246,9 +3353,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "$\\frac{3\\sqrt{2} + 5\\sqrt{2}}{2\\sqrt{2}} = \\frac{8\\sqrt{2}}{2\\sqrt{2}} = 4$."
   },
   {
-    "id": "diag-6b",
+    "id": "diag-6e",
     "area": "Cálculo",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Límites e indeterminaciones",
     "question": "Evalúa el límite: $$\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}$$",
     "options": [
       "$0$",
@@ -3260,12 +3369,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-6",
     "explanation": "Para $x \\neq 2$, $\\frac{(x-2)(x+2)}{x-2} = x + 2 \\xrightarrow[x\\to 2]{} 4$."
   },
+  {
+    "id": "diag-6a",
+    "area": "Cálculo",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Derivada como razón de cambio",
+    "question": "La posición de un móvil viene dada por $s(t) = t^2 + 3t$ (en metros, $t$ en segundos). ¿Cuál es su velocidad instantánea en $t = 2\\text{ s}$?",
+    "options": [
+      "$7\\text{ m/s}$",
+      "$10\\text{ m/s}$",
+      "$4\\text{ m/s}$",
+      "$5\\text{ m/s}$"
+    ],
+    "correctAnswer": 0,
+    "levelTarget": "etapa-8",
+    "explanation": "La velocidad instantánea es la derivada $v(t) = s'(t) = 2t + 3$. En $t = 2$, $v(2) = 2(2) + 3 = 7\\text{ m/s}$."
+  },
 
   // 7. TRIGONOMETRÍA Y GEOMETRÍA (etapa-5)
   {
-    "id": "diag-7a",
+    "id": "diag-7f",
     "area": "Trigonometría y Geometría",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Razones trigonométricas exactas",
     "question": "¿Cuál es el valor exacto de $\\sin\\left(\\frac{\\pi}{3}\\right)$?",
     "options": [
       "$\\frac{1}{2}$",
@@ -3278,9 +3406,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "$\\frac{\\pi}{3}$ rad equivale a $60^\\circ$, cuyo seno exacto es $\\frac{\\sqrt{3}}{2}$."
   },
   {
-    "id": "diag-7b",
+    "id": "diag-7e",
     "area": "Trigonometría y Geometría",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Identidad pitagórica y cuadrantes",
     "question": "Si $\\alpha \\in \\left(0, \\frac{\\pi}{2}\\right)$ y $\\cos(\\alpha) = \\frac{3}{5}$, ¿cuánto vale $\\sin(\\alpha)$?",
     "options": [
       "$\\frac{2}{5}$",
@@ -3292,12 +3422,31 @@ export const DIAGNOSTIC_QUESTIONS = [
     "levelTarget": "etapa-5",
     "explanation": "Por $\\sin^2(\\alpha) + \\cos^2(\\alpha) = 1$: $\\sin^2(\\alpha) = 1 - \\frac{9}{25} = \\frac{16}{25}$, y como $\\alpha$ está en el primer cuadrante, $\\sin(\\alpha) = \\frac{4}{5}$."
   },
+  {
+    "id": "diag-7a",
+    "area": "Trigonometría y Geometría",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Resolución de triángulos rectángulos",
+    "question": "Una escalera de $10\\text{ m}$ apoyada en una pared forma un ángulo de $30^\\circ$ con el suelo horizontal. ¿A qué altura de la pared llega la escalera?",
+    "options": [
+      "$5\\sqrt{3}\\text{ m}$",
+      "$5\\text{ m}$",
+      "$10\\sqrt{3}\\text{ m}$",
+      "$\\frac{10}{\\sqrt{3}}\\text{ m}$"
+    ],
+    "correctAnswer": 1,
+    "levelTarget": "etapa-5",
+    "explanation": "La altura es el cateto opuesto al ángulo de $30^\\circ$: $h = 10 \\cdot \\sin(30^\\circ) = 10 \\cdot \\frac{1}{2} = 5\\text{ m}$."
+  },
 
   // 8. APLICACIONES (etapa-9)
   {
-    "id": "diag-8a",
+    "id": "diag-8f",
     "area": "Aplicaciones",
-    "sublevel": "A",
+    "dimension": "fundamento",
+    "sublevel": "F",
+    "topic": "Traducción algebraica de porcentajes",
     "question": "Un producto de precio $x$ recibe un descuento del $20\\%$. ¿Qué expresión representa su precio final?",
     "options": [
       "$0{,}8x$",
@@ -3310,9 +3459,11 @@ export const DIAGNOSTIC_QUESTIONS = [
     "explanation": "Descontar el $20\\%$ equivale a conservar el $80\\%$: $x - 0{,}2x = 0{,}8x$."
   },
   {
-    "id": "diag-8b",
+    "id": "diag-8e",
     "area": "Aplicaciones",
-    "sublevel": "B",
+    "dimension": "ejecucion",
+    "sublevel": "E",
+    "topic": "Variaciones porcentuales sucesivas",
     "question": "A un artículo de $\\$1000$ se le aplica primero un descuento del $20\\%$ y luego otro descuento del $10\\%$ sobre el nuevo precio. ¿Cuánto cuesta al final?",
     "options": [
       "$\\$700$",
@@ -3323,5 +3474,22 @@ export const DIAGNOSTIC_QUESTIONS = [
     "correctAnswer": 3,
     "levelTarget": "etapa-9",
     "explanation": "Tras el $20\\%$ queda $\\$800$; el $10\\%$ de $\\$800$ es $\\$80$, por lo que el precio final es $\\$720$ (no $\\$700$)."
+  },
+  {
+    "id": "diag-8a",
+    "area": "Aplicaciones",
+    "dimension": "aplicacion",
+    "sublevel": "A",
+    "topic": "Modelización lineal en contexto",
+    "question": "Un tanque tiene $120\\text{ L}$ de agua y pierde $15\\text{ L}$ por hora de forma constante. ¿Al cabo de cuántas horas quedará exactamente un cuarto de su capacidad inicial?",
+    "options": [
+      "$2\\text{ h}$",
+      "$4\\text{ h}$",
+      "$6\\text{ h}$",
+      "$8\\text{ h}$"
+    ],
+    "correctAnswer": 2,
+    "levelTarget": "etapa-9",
+    "explanation": "Un cuarto de $120\\text{ L}$ son $30\\text{ L}$. Debe perder $120 - 30 = 90\\text{ L}$, lo que toma $\\frac{90}{15} = 6\\text{ h}$."
   }
 ];
